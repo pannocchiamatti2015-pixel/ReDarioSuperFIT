@@ -208,6 +208,17 @@
           </button>
         </div>
 
+        <!-- Barra selezione multipla esercizi Scheda -->
+        <div id="workout-batch-bar" class="card rounded-2xl p-2.5 flex flex-wrap items-center justify-between gap-1.5">
+          <span id="workout-sel-count" class="text-[11px] font-black text-[#a3e635]">0 sel.</span>
+          <div class="flex items-center gap-1">
+            <button type="button" onclick="window.app.selectAllWorkoutEx()" class="px-2 py-1.5 rounded-lg bg-[#21262d] text-[10px] font-black text-slate-200">Tutti</button>
+            <button type="button" onclick="window.app.copySelectedWorkoutEx()" class="px-2 py-1.5 rounded-lg bg-[#21262d] text-[10px] font-black text-[#a3e635]">Copia</button>
+            <button type="button" onclick="window.app.deleteSelectedWorkoutEx()" class="px-2 py-1.5 rounded-lg bg-[#21262d] text-[10px] font-black text-[#f97316]">Elimina</button>
+            <button type="button" onclick="window.app.clearWorkoutSel()" class="px-2 py-1.5 rounded-lg bg-[#21262d] text-[10px] font-bold text-slate-400">Esci</button>
+          </div>
+        </div>
+
         <!-- Lista Esercizi / Pannello Test S5 -->
         <div id="exercises-container" class="space-y-3"></div>
         <div id="week5-container" class="hidden space-y-2.5"></div>
@@ -224,7 +235,7 @@
             <span id="kb-selected-count" class="px-2.5 py-1 rounded-lg bg-[#a3e635]/20 text-[#a3e635] text-xs font-black">0 sel.</span>
           </div>
           <p class="text-[11px] text-slate-300 leading-snug">
-            Seleziona gli esercizi Kettlebell, scegli formato/round e avvia il timer o invia direttamente il mini-allenamento nella scheda del giorno.
+            Seleziona gli esercizi Kettlebell, imposta il limite numerico, copia/elimina oppure invia direttamente il mini-allenamento nella scheda del giorno.
           </p>
         </div>
 
@@ -287,6 +298,18 @@
           <div class="flex items-center justify-between">
             <h3 class="text-xs font-black text-white">Libreria Esercizi KB</h3>
             <span id="kb-total-count" class="text-[10px] font-bold text-slate-400"></span>
+          </div>
+          <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+            <label class="flex items-center gap-1.5 text-[11px] font-bold text-slate-300">
+              Max KB:
+              <input id="kb-limit-input" type="number" min="1" max="91" onchange="window.app.setKbLimit(this.value)" class="w-16 card-2 rounded-lg px-2 py-1 text-xs font-black text-[#a3e635]" />
+              <button type="button" onclick="window.app.resetKbLimit()" class="px-2 py-1 rounded-lg bg-[#21262d] text-[10px] font-black text-[#a3e635]">91 KB</button>
+            </label>
+            <div class="flex items-center gap-1">
+              <button type="button" onclick="window.app.copySelectedKbCatalog()" class="px-2 py-1 rounded-lg bg-[#21262d] text-[10px] font-black text-[#a3e635]">Copia</button>
+              <button type="button" onclick="window.app.deleteSelectedKbCatalog()" class="px-2 py-1 rounded-lg bg-[#21262d] text-[10px] font-black text-[#f97316]">Elimina</button>
+              <button type="button" onclick="window.app.clearKbSelection()" class="px-2 py-1 rounded-lg bg-[#21262d] text-[10px] font-bold text-slate-400">Svuota</button>
+            </div>
           </div>
           <div id="kb-cat-filters" class="flex flex-wrap gap-1.5"></div>
           <div id="kb-catalog-list" class="space-y-2"></div>
@@ -367,6 +390,18 @@
             <option value="M1">Solo M1</option>
           </select>
         </div>
+
+        <!-- Barra selezione multipla Storico -->
+        <div class="card rounded-2xl p-2.5 flex items-center justify-between gap-2">
+          <span id="history-sel-count" class="text-[11px] font-black text-[#a3e635]">0 sel.</span>
+          <div class="flex items-center gap-1">
+            <button type="button" onclick="window.app.selectAllHistory()" class="px-2 py-1.5 rounded-lg bg-[#21262d] text-[10px] font-black text-slate-200">Tutti</button>
+            <button type="button" onclick="window.app.copySelectedHistory()" class="px-2 py-1.5 rounded-lg bg-[#21262d] text-[10px] font-black text-[#a3e635]">Copia</button>
+            <button type="button" onclick="window.app.deleteSelectedHistory()" class="px-2 py-1.5 rounded-lg bg-[#21262d] text-[10px] font-black text-[#f97316]">Elimina</button>
+            <button type="button" onclick="window.app.clearHistorySel()" class="px-2 py-1.5 rounded-lg bg-[#21262d] text-[10px] font-bold text-slate-400">Esci</button>
+          </div>
+        </div>
+
         <div id="history-list" class="space-y-2.5"></div>
       </section>
 
@@ -529,7 +564,7 @@
     (function () {
       'use strict';
 
-      var STORAGE_KEY = 'redariosuperfit_pwa_v3_clean';
+      var STORAGE_KEY = 'redariosuperfit_pwa_v3_91kb';
 
       function clone(obj) {
         return JSON.parse(JSON.stringify(obj));
@@ -589,99 +624,98 @@
       ];
 
       var DEFAULT_KB_LIBRARY = [
-  { id: 'kb1', name: 'Russian Kettlebell Swing', cat: 'Balistici', target: '15-20 rep', cue: 'Anca esplosiva, schiena neutra e braccia a frusta.' },
-  { id: 'kb2', name: '1-Hand Kettlebell Swing', cat: 'Balistici', target: '12-15 rep / lato', cue: 'Anti-rotazione del bacino e spalla libera.' },
-  { id: 'kb3', name: 'Kettlebell Clean & Press', cat: 'Balistici', target: '6-8 rep / lato', cue: 'Clean morbido sul rack e lock-out sopra la testa.' },
-  { id: 'kb4', name: 'Kettlebell Snatch', cat: 'Balistici', target: '10-12 rep / lato', cue: 'Inserimento rapido del pugno senza sbattere sul polso.' },
-  { id: 'kb5', name: 'Goblet Squat con KB', cat: 'Forza / Grind', target: '10-12 rep', cue: 'Gomiti tra le ginocchia e busto verticale.' },
-  { id: 'kb6', name: 'Double KB Front Squat', cat: 'Forza / Grind', target: '8-10 rep', cue: 'Doppio rack solido e risalita compatta.' },
-  { id: 'kb7', name: 'Romanian Deadlift (KB)', cat: 'Forza / Grind', target: '12-15 rep', cue: 'Tensione continua sui femorali.' },
-  { id: 'kb8', name: 'Strict Press Unilaterale', cat: 'Forza / Grind', target: '8 rep / lato', cue: 'Zero compensi lombari.' },
-  { id: 'kb9', name: 'Turkish Get-Up (TGU)', cat: 'Core / Anti-Rotazione', target: '2-3 rep / lato', cue: 'Sguardo fisso sul carico, fasi controllate.' },
-  { id: 'kb10', name: 'Plank con KB / Pull-Through', cat: 'Core / Anti-Rotazione', target: '30-45 sec', cue: 'Bacino fermo e addome contratto.' },
-  { id: 'kb11', name: 'Around The World', cat: 'Core / Anti-Rotazione', target: '16-20 rep', cue: 'Transizioni fluide senza oscillazioni.' },
-  { id: 'kb12', name: 'Farmer / Suitcase Carry', cat: 'Carry / Mobilità', target: '30-40 m', cue: 'Spalle livellate e presa salda.' },
-  { id: 'kb13', name: 'Kettlebell Halo', cat: 'Carry / Mobilità', target: '8 giri / lato', cue: 'Mobilità scapolare e toracica.' },
-  { id: 'kb14', name: 'Double KB Swing', cat: 'Balistici', target: '12-15 rep', cue: 'Bacino esplosivo e braccia rilassate.' },
-  { id: 'kb15', name: 'Hand-to-Hand KB Swing', cat: 'Balistici', target: '16-20 rep', cue: 'Cambio al volo in alto senza strappi.' },
-  { id: 'kb16', name: 'Kettlebell High Pull', cat: 'Balistici', target: '8-10 rep / lato', cue: 'Gomito alto e traiettoria vicina al corpo.' },
-  { id: 'kb17', name: 'Double KB Clean', cat: 'Balistici', target: '8-10 rep', cue: 'Inserimento morbido nel rack senza urti.' },
-  { id: 'kb18', name: 'Kettlebell Jerk Unilaterale', cat: 'Balistici', target: '6-8 rep / lato', cue: 'Doppio molleggio e incastro rapido.' },
-  { id: 'kb19', name: 'Double KB Clean & Press', cat: 'Forza / Grind', target: '5-8 rep', cue: 'Core bloccato e testa che passa avanti.' },
-  { id: 'kb20', name: 'Goblet Squat con Pausa', cat: 'Forza / Grind', target: '8-10 rep', cue: 'Fermo 2 sec in buca mantenendo il busto.' },
-  { id: 'kb21', name: 'Kettlebell Windmill', cat: 'Core / Anti-Rotazione', target: '4-6 rep / lato', cue: 'Sguardo sul KB e anca che scivola.' },
-  { id: 'kb22', name: 'Rack Carry Unilaterale', cat: 'Carry / Mobilità', target: '30-40 m', cue: 'Gomito in appoggio e gabbia toracica chiusa.' },
-  { id: 'kb23', name: 'Overhead Carry con KB', cat: 'Carry / Mobilità', target: '30 m / lato', cue: 'Spalla attiva e costole rientrate.' },
-  { id: 'kb24', name: 'Dead Stop Swing', cat: 'Balistici', target: '10-12 rep', cue: 'Riposo a terra tra ogni rep e partenza secca.' },
-  { id: 'kb25', name: 'Towel KB Swing', cat: 'Balistici', target: '15-20 rep', cue: 'Presa attiva sull asciugamano e trazione del bacino.' },
-  { id: 'kb26', name: 'Double KB Snatch', cat: 'Balistici', target: '6-8 rep', cue: 'Sincronia tra i due lati e blocco solido.' },
-  { id: 'kb27', name: 'Single-Arm KB Clean', cat: 'Balistici', target: '10 rep / lato', cue: 'Arco stretto e gomito che chiude sul costato.' },
-  { id: 'kb28', name: 'Double KB Jerk', cat: 'Balistici', target: '6-8 rep', cue: 'Dip controllato e drive sincronizzato.' },
-  { id: 'kb29', name: 'KB Push Press Unilaterale', cat: 'Balistici', target: '8-10 rep / lato', cue: 'Spinta rapida delle gambe e distensione pulita.' },
-  { id: 'kb30', name: 'Double KB Push Press', cat: 'Balistici', target: '6-8 rep', cue: 'Busto verticale e chiusura simultanea.' },
-  { id: 'kb31', name: 'KB Long Cycle (Clean & Jerk)', cat: 'Balistici', target: '5-8 rep', cue: 'Respirazione ritmata e recupero nel rack.' },
-  { id: 'kb32', name: 'Alternating KB Swing', cat: 'Balistici', target: '20 rep', cue: 'Cambio rapido in cima senza perdere tensione.' },
-  { id: 'kb33', name: 'KB Snatch EMOM Drill', cat: 'Balistici', target: '10-15 rep / min', cue: 'Economia del gesto e mano rilassata.' },
-  { id: 'kb34', name: 'Double KB High Pull', cat: 'Balistici', target: '8-10 rep', cue: 'Trazione simmetrica e spalle basse.' },
-  { id: 'kb35', name: 'Single-Arm KB Swing to Rack', cat: 'Balistici', target: '8 rep / lato', cue: 'Freno controllato all arrivo sul petto.' },
-  { id: 'kb36', name: 'KB Cleans Alternati', cat: 'Balistici', target: '12-16 rep', cue: 'Ritmo costante e polsi neutri.' },
-  { id: 'kb37', name: 'KB Snatch con Pausa Overhead', cat: 'Balistici', target: '5-6 rep / lato', cue: 'Stabilità 2 sec in alto prima di scendere.' },
-  { id: 'kb38', name: 'Double KB Thruster', cat: 'Balistici', target: '8-10 rep', cue: 'Accosciata profonda e spinta continua.' },
-  { id: 'kb39', name: 'KB Squat Clean', cat: 'Balistici', target: '5-6 rep / lato', cue: 'Ricezione in squat controllata e schiena compatta.' },
-  { id: 'kb40', name: 'KB Swing + Goblet Squat', cat: 'Balistici', target: '10 rep', cue: 'Transizione fluida senza perdere il core.' },
-  { id: 'kb41', name: 'Single-Leg RDL con KB', cat: 'Forza / Grind', target: '8-10 rep / lato', cue: 'Bacino allineato e gamba posteriore tesa.' },
-  { id: 'kb42', name: 'KB Suitcase Deadlift', cat: 'Forza / Grind', target: '8-10 rep / lato', cue: 'Zero inclinazione laterale del tronco.' },
-  { id: 'kb43', name: 'Double KB Deadlift', cat: 'Forza / Grind', target: '6-8 rep', cue: 'Spinta sui talloni e colonna neutra.' },
-  { id: 'kb44', name: 'KB Sumo Deadlift', cat: 'Forza / Grind', target: '10-12 rep', cue: 'Ginocchia in fuori e petto aperto.' },
-  { id: 'kb45', name: 'KB Cossack Squat', cat: 'Forza / Grind', target: '6-8 rep / lato', cue: 'Tallone a terra e controllo dell anca.' },
-  { id: 'kb46', name: 'KB Reverse Lunge', cat: 'Forza / Grind', target: '8-10 rep / lato', cue: 'Passo indietro netto e busto eretto.' },
-  { id: 'kb47', name: 'KB Front Rack Reverse Lunge', cat: 'Forza / Grind', target: '6-8 rep / lato', cue: 'Gomiti alti e risalita stabile.' },
-  { id: 'kb48', name: 'KB Walking Lunge', cat: 'Forza / Grind', target: '16-20 passi', cue: 'Falcata regolare e ginocchio in linea.' },
-  { id: 'kb49', name: 'KB Split Squat / Bulgarian', cat: 'Forza / Grind', target: '8-10 rep / lato', cue: 'Discesa controllata e carico sul piede anteriore.' },
-  { id: 'kb50', name: 'KB Floor Press Unilaterale', cat: 'Forza / Grind', target: '8-12 rep / lato', cue: 'Gomito a 45 gradi e appoggio del tricipite.' },
-  { id: 'kb51', name: 'Double KB Floor Press', cat: 'Forza / Grind', target: '8-10 rep', cue: 'Contatto simultaneo a terra senza rimbalzo.' },
-  { id: 'kb52', name: 'KB Bent-Over Row Unilaterale', cat: 'Forza / Grind', target: '8-12 rep / lato', cue: 'Trazione verso l anca e scapola addotta.' },
-  { id: 'kb53', name: 'Double KB Bent-Over Row', cat: 'Forza / Grind', target: '8-10 rep', cue: 'Schiena bloccata e gomiti vicini.' },
-  { id: 'kb54', name: 'KB Gorilla Row', cat: 'Forza / Grind', target: '8-10 rep / lato', cue: 'Alternanza rapida mantenendo il bacino fermo.' },
-  { id: 'kb55', name: 'KB Renegade Row', cat: 'Forza / Grind', target: '6-8 rep / lato', cue: 'Base larga e zero rotazione del bacino.' },
-  { id: 'kb56', name: 'KB Z-Press Unilaterale', cat: 'Forza / Grind', target: '6-8 rep / lato', cue: 'Gambe tese a terra e core attivissimo.' },
-  { id: 'kb57', name: 'KB Half-Kneeling Press', cat: 'Forza / Grind', target: '8-10 rep / lato', cue: 'Gluteo del lato in appoggio attivo.' },
-  { id: 'kb58', name: 'KB Bottom-Up Press', cat: 'Forza / Grind', target: '5-8 rep / lato', cue: 'Presa ferma e controllo totale del polso.' },
-  { id: 'kb59', name: 'KB See-Saw Press', cat: 'Forza / Grind', target: '6-8 rep / lato', cue: 'Un braccio sale mentre l altro scende.' },
-  { id: 'kb60', name: 'KB Tempo Goblet Squat (3-1-1)', cat: 'Forza / Grind', target: '6-8 rep', cue: '3 sec in discesa e fermo netto.' },
-  { id: 'kb61', name: 'KB Hollow Body Hold', cat: 'Core / Anti-Rotazione', target: '20-40 sec', cue: 'Lombare incollata a terra e scapole staccate.' },
-  { id: 'kb62', name: 'KB Suitcase Crunch / Side Bend', cat: 'Core / Anti-Rotazione', target: '10-12 rep / lato', cue: 'Flessione laterale controllata senza slanci.' },
-  { id: 'kb63', name: 'KB Russian Twist', cat: 'Core / Anti-Rotazione', target: '20 rep', cue: 'Rotazione guidata dal torace, non dalle braccia.' },
-  { id: 'kb64', name: 'KB Dead Bug con Carico', cat: 'Core / Anti-Rotazione', target: '8-10 rep / lato', cue: 'Estensione lenta e costole chiuse.' },
-  { id: 'kb65', name: 'KB Pallof / Anti-Rotation Hold', cat: 'Core / Anti-Rotazione', target: '20-30 sec / lato', cue: 'Resisti alla torsione tenendo il KB al petto.' },
-  { id: 'kb66', name: 'KB Side Plank con KB', cat: 'Core / Anti-Rotazione', target: '20-30 sec / lato', cue: 'Anca alta e allineamento testa-piedi.' },
-  { id: 'kb67', name: 'KB Turkish Get-Up Half', cat: 'Core / Anti-Rotazione', target: '3-4 rep / lato', cue: 'Fermati al ponte o al gomito con controllo.' },
-  { id: 'kb68', name: 'KB Bent Press', cat: 'Core / Anti-Rotazione', target: '3-5 rep / lato', cue: 'Infila il corpo sotto il KB senza forzare.' },
-  { id: 'kb69', name: 'KB Overhead Sit-Up', cat: 'Core / Anti-Rotazione', target: '8-10 rep / lato', cue: 'Braccio bloccato in alto durante la risalita.' },
-  { id: 'kb70', name: 'KB Dragon Flag / Leg Raise', cat: 'Core / Anti-Rotazione', target: '6-10 rep', cue: 'Controllo eccentrico fino a sfiorare il suolo.' },
-  { id: 'kb71', name: 'KB Suitcase March', cat: 'Core / Anti-Rotazione', target: '30-40 sec / lato', cue: 'Ginocchio su e tronco immobile.' },
-  { id: 'kb72', name: 'KB Rack March', cat: 'Core / Anti-Rotazione', target: '30-40 sec / lato', cue: 'Gomito in appoggio e respirazione diaframmatica.' },
-  { id: 'kb73', name: 'KB Windmill Low', cat: 'Core / Anti-Rotazione', target: '4-5 rep / lato', cue: 'Mobilità d anca e spalla sempre attiva.' },
-  { id: 'kb74', name: 'KB Plank Drag', cat: 'Core / Anti-Rotazione', target: '12-16 rep', cue: 'Trascina il KB senza muovere i fianchi.' },
-  { id: 'kb75', name: 'KB Bird-Dog con KB', cat: 'Core / Anti-Rotazione', target: '6-8 rep / lato', cue: 'Estensione opposta senza inarcare la schiena.' },
-  { id: 'kb76', name: 'Double KB Farmer Carry', cat: 'Carry / Mobilità', target: '40-60 m', cue: 'Passo corto e postura alta.' },
-  { id: 'kb77', name: 'Double KB Rack Carry', cat: 'Carry / Mobilità', target: '30-40 m', cue: 'Polsi dritti e addome in tenuta.' },
-  { id: 'kb78', name: 'KB Waiter Walk (1-Arm OH)', cat: 'Carry / Mobilità', target: '25-30 m / lato', cue: 'Lock-out completo e spalla lontana dall orecchio.' },
-  { id: 'kb79', name: 'KB Bottom-Up Carry', cat: 'Carry / Mobilità', target: '20-30 m / lato', cue: 'Equilibrio attivo e avambraccio rigido.' },
-  { id: 'kb80', name: 'KB Offset Carry (Rack + Farmer)', cat: 'Carry / Mobilità', target: '30-40 m', cue: 'Compensa l asimmetria con il core.' },
-  { id: 'kb81', name: 'KB Hip Bridge / Glute Bridge', cat: 'Carry / Mobilità', target: '12-15 rep', cue: 'Estensione completa dell anca senza iperestendere.' },
-  { id: 'kb82', name: 'KB Ankle Mobility Pry Squat', cat: 'Carry / Mobilità', target: '45-60 sec', cue: 'Spingi le ginocchia in fuori con il peso al centro.' },
-  { id: 'kb83', name: 'KB Thoracic Bridge', cat: 'Carry / Mobilità', target: '4-6 rep / lato', cue: 'Apertura graduale del petto e della spalla.' },
-  { id: 'kb84', name: 'KB Arm Bar', cat: 'Carry / Mobilità', target: '30-45 sec / lato', cue: 'Rotazione controllata per la cuffia dei rotatori.' },
-  { id: 'kb85', name: 'KB 90/90 Hip Switch con KB', cat: 'Carry / Mobilità', target: '8-10 rep', cue: 'Rotazione interna ed esterna fluida delle anche.' },
-  { id: 'kb86', name: 'KB Scapular Pull-Over', cat: 'Carry / Mobilità', target: '10-12 rep', cue: 'Allunga e richiama le scapole a terra.' },
-  { id: 'kb87', name: 'KB Jefferson Curl Leggero', cat: 'Carry / Mobilità', target: '3-5 rep', cue: 'Articolazione lenta vertebra per vertebra.' },
-  { id: 'kb88', name: 'KB Kneeling Hip Flexor Stretch', cat: 'Carry / Mobilità', target: '30-45 sec / lato', cue: 'Retroversione del bacino prima di avanzare.' },
-  { id: 'kb89', name: 'KB Overhead Good Morning', cat: 'Carry / Mobilità', target: '8-10 rep', cue: 'Cerniera d anca pulita con braccia in linea.' },
-  { id: 'kb90', name: 'KB Crawl / Bear Hold', cat: 'Carry / Mobilità', target: '20-30 m', cue: 'Ginocchia basse e appoggio morbido.' },
-  { id: 'kb91', name: 'KB Breathing Goblet Squat', cat: 'Carry / Mobilità', target: '5 respiri / rep', cue: 'Espansione costale in accosciata per il recupero.' }
-];
-
+        { id: 'kb1', name: 'Russian Kettlebell Swing', cat: 'Balistici', target: '15-20 rep', cue: 'Anca esplosiva, schiena neutra e braccia a frusta.' },
+        { id: 'kb2', name: '1-Hand Kettlebell Swing', cat: 'Balistici', target: '12-15 rep / lato', cue: 'Anti-rotazione del bacino e spalla libera.' },
+        { id: 'kb3', name: 'Kettlebell Clean & Press', cat: 'Balistici', target: '6-8 rep / lato', cue: 'Clean morbido sul rack e lock-out sopra la testa.' },
+        { id: 'kb4', name: 'Kettlebell Snatch', cat: 'Balistici', target: '10-12 rep / lato', cue: 'Inserimento rapido del pugno senza sbattere sul polso.' },
+        { id: 'kb5', name: 'Goblet Squat con KB', cat: 'Forza / Grind', target: '10-12 rep', cue: 'Gomiti tra le ginocchia e busto verticale.' },
+        { id: 'kb6', name: 'Double KB Front Squat', cat: 'Forza / Grind', target: '8-10 rep', cue: 'Doppio rack solido e risalita compatta.' },
+        { id: 'kb7', name: 'Romanian Deadlift (KB)', cat: 'Forza / Grind', target: '12-15 rep', cue: 'Tensione continua sui femorali.' },
+        { id: 'kb8', name: 'Strict Press Unilaterale', cat: 'Forza / Grind', target: '8 rep / lato', cue: 'Zero compensi lombari.' },
+        { id: 'kb9', name: 'Turkish Get-Up (TGU)', cat: 'Core / Anti-Rotazione', target: '2-3 rep / lato', cue: 'Sguardo fisso sul carico, fasi controllate.' },
+        { id: 'kb10', name: 'Plank con KB / Pull-Through', cat: 'Core / Anti-Rotazione', target: '30-45 sec', cue: 'Bacino fermo e addome contratto.' },
+        { id: 'kb11', name: 'Around The World', cat: 'Core / Anti-Rotazione', target: '16-20 rep', cue: 'Transizioni fluide senza oscillazioni.' },
+        { id: 'kb12', name: 'Farmer / Suitcase Carry', cat: 'Carry / Mobilità', target: '30-40 m', cue: 'Spalle livellate e presa salda.' },
+        { id: 'kb13', name: 'Kettlebell Halo', cat: 'Carry / Mobilità', target: '8 giri / lato', cue: 'Mobilità scapolare e toracica.' },
+        { id: 'kb14', name: 'Double KB Swing', cat: 'Balistici', target: '12-15 rep', cue: 'Bacino esplosivo e braccia rilassate.' },
+        { id: 'kb15', name: 'Hand-to-Hand KB Swing', cat: 'Balistici', target: '16-20 rep', cue: 'Cambio al volo in alto senza strappi.' },
+        { id: 'kb16', name: 'Kettlebell High Pull', cat: 'Balistici', target: '8-10 rep / lato', cue: 'Gomito alto e traiettoria vicina al corpo.' },
+        { id: 'kb17', name: 'Double KB Clean', cat: 'Balistici', target: '8-10 rep', cue: 'Inserimento morbido nel rack senza urti.' },
+        { id: 'kb18', name: 'Kettlebell Jerk Unilaterale', cat: 'Balistici', target: '6-8 rep / lato', cue: 'Doppio molleggio e incastro rapido.' },
+        { id: 'kb19', name: 'Double KB Clean & Press', cat: 'Forza / Grind', target: '5-8 rep', cue: 'Core bloccato e testa che passa avanti.' },
+        { id: 'kb20', name: 'Goblet Squat con Pausa', cat: 'Forza / Grind', target: '8-10 rep', cue: 'Fermo 2 sec in buca mantenendo il busto.' },
+        { id: 'kb21', name: 'Kettlebell Windmill', cat: 'Core / Anti-Rotazione', target: '4-6 rep / lato', cue: 'Sguardo sul KB e anca che scivola.' },
+        { id: 'kb22', name: 'Rack Carry Unilaterale', cat: 'Carry / Mobilità', target: '30-40 m', cue: 'Gomito in appoggio e gabbia toracica chiusa.' },
+        { id: 'kb23', name: 'Overhead Carry con KB', cat: 'Carry / Mobilità', target: '30 m / lato', cue: 'Spalla attiva e costole rientrate.' },
+        { id: 'kb24', name: 'Dead Stop Swing', cat: 'Balistici', target: '10-12 rep', cue: 'Riposo a terra tra ogni rep e partenza secca.' },
+        { id: 'kb25', name: 'Towel KB Swing', cat: 'Balistici', target: '15-20 rep', cue: 'Presa attiva sull asciugamano e trazione del bacino.' },
+        { id: 'kb26', name: 'Double KB Snatch', cat: 'Balistici', target: '6-8 rep', cue: 'Sincronia tra i due lati e blocco solido.' },
+        { id: 'kb27', name: 'Single-Arm KB Clean', cat: 'Balistici', target: '10 rep / lato', cue: 'Arco stretto e gomito che chiude sul costato.' },
+        { id: 'kb28', name: 'Double KB Jerk', cat: 'Balistici', target: '6-8 rep', cue: 'Dip controllato e drive sincronizzato.' },
+        { id: 'kb29', name: 'KB Push Press Unilaterale', cat: 'Balistici', target: '8-10 rep / lato', cue: 'Spinta rapida delle gambe e distensione pulita.' },
+        { id: 'kb30', name: 'Double KB Push Press', cat: 'Balistici', target: '6-8 rep', cue: 'Busto verticale e chiusura simultanea.' },
+        { id: 'kb31', name: 'KB Long Cycle (Clean & Jerk)', cat: 'Balistici', target: '5-8 rep', cue: 'Respirazione ritmata e recupero nel rack.' },
+        { id: 'kb32', name: 'Alternating KB Swing', cat: 'Balistici', target: '20 rep', cue: 'Cambio rapido in cima senza perdere tensione.' },
+        { id: 'kb33', name: 'KB Snatch EMOM Drill', cat: 'Balistici', target: '10-15 rep / min', cue: 'Economia del gesto e mano rilassata.' },
+        { id: 'kb34', name: 'Double KB High Pull', cat: 'Balistici', target: '8-10 rep', cue: 'Trazione simmetrica e spalle basse.' },
+        { id: 'kb35', name: 'Single-Arm KB Swing to Rack', cat: 'Balistici', target: '8 rep / lato', cue: 'Freno controllato all arrivo sul petto.' },
+        { id: 'kb36', name: 'KB Cleans Alternati', cat: 'Balistici', target: '12-16 rep', cue: 'Ritmo costante e polsi neutri.' },
+        { id: 'kb37', name: 'KB Snatch con Pausa Overhead', cat: 'Balistici', target: '5-6 rep / lato', cue: 'Stabilità 2 sec in alto prima di scendere.' },
+        { id: 'kb38', name: 'Double KB Thruster', cat: 'Balistici', target: '8-10 rep', cue: 'Accosciata profonda e spinta continua.' },
+        { id: 'kb39', name: 'KB Squat Clean', cat: 'Balistici', target: '5-6 rep / lato', cue: 'Ricezione in squat controllata e schiena compatta.' },
+        { id: 'kb40', name: 'KB Swing + Goblet Squat', cat: 'Balistici', target: '10 rep', cue: 'Transizione fluida senza perdere il core.' },
+        { id: 'kb41', name: 'Single-Leg RDL con KB', cat: 'Forza / Grind', target: '8-10 rep / lato', cue: 'Bacino allineato e gamba posteriore tesa.' },
+        { id: 'kb42', name: 'KB Suitcase Deadlift', cat: 'Forza / Grind', target: '8-10 rep / lato', cue: 'Zero inclinazione laterale del tronco.' },
+        { id: 'kb43', name: 'Double KB Deadlift', cat: 'Forza / Grind', target: '6-8 rep', cue: 'Spinta sui talloni e colonna neutra.' },
+        { id: 'kb44', name: 'KB Sumo Deadlift', cat: 'Forza / Grind', target: '10-12 rep', cue: 'Ginocchia in fuori e petto aperto.' },
+        { id: 'kb45', name: 'KB Cossack Squat', cat: 'Forza / Grind', target: '6-8 rep / lato', cue: 'Tallone a terra e controllo dell anca.' },
+        { id: 'kb46', name: 'KB Reverse Lunge', cat: 'Forza / Grind', target: '8-10 rep / lato', cue: 'Passo indietro netto e busto eretto.' },
+        { id: 'kb47', name: 'KB Front Rack Reverse Lunge', cat: 'Forza / Grind', target: '6-8 rep / lato', cue: 'Gomiti alti e risalita stabile.' },
+        { id: 'kb48', name: 'KB Walking Lunge', cat: 'Forza / Grind', target: '16-20 passi', cue: 'Falcata regolare e ginocchio in linea.' },
+        { id: 'kb49', name: 'KB Split Squat / Bulgarian', cat: 'Forza / Grind', target: '8-10 rep / lato', cue: 'Discesa controllata e carico sul piede anteriore.' },
+        { id: 'kb50', name: 'KB Floor Press Unilaterale', cat: 'Forza / Grind', target: '8-12 rep / lato', cue: 'Gomito a 45 gradi e appoggio del tricipite.' },
+        { id: 'kb51', name: 'Double KB Floor Press', cat: 'Forza / Grind', target: '8-10 rep', cue: 'Contatto simultaneo a terra senza rimbalzo.' },
+        { id: 'kb52', name: 'KB Bent-Over Row Unilaterale', cat: 'Forza / Grind', target: '8-12 rep / lato', cue: 'Trazione verso l anca e scapola addotta.' },
+        { id: 'kb53', name: 'Double KB Bent-Over Row', cat: 'Forza / Grind', target: '8-10 rep', cue: 'Schiena bloccata e gomiti vicini.' },
+        { id: 'kb54', name: 'KB Gorilla Row', cat: 'Forza / Grind', target: '8-10 rep / lato', cue: 'Alternanza rapida mantenendo il bacino fermo.' },
+        { id: 'kb55', name: 'KB Renegade Row', cat: 'Forza / Grind', target: '6-8 rep / lato', cue: 'Base larga e zero rotazione del bacino.' },
+        { id: 'kb56', name: 'KB Z-Press Unilaterale', cat: 'Forza / Grind', target: '6-8 rep / lato', cue: 'Gambe tese a terra e core attivissimo.' },
+        { id: 'kb57', name: 'KB Half-Kneeling Press', cat: 'Forza / Grind', target: '8-10 rep / lato', cue: 'Gluteo del lato in appoggio attivo.' },
+        { id: 'kb58', name: 'KB Bottom-Up Press', cat: 'Forza / Grind', target: '5-8 rep / lato', cue: 'Presa ferma e controllo totale del polso.' },
+        { id: 'kb59', name: 'KB See-Saw Press', cat: 'Forza / Grind', target: '6-8 rep / lato', cue: 'Un braccio sale mentre l altro scende.' },
+        { id: 'kb60', name: 'KB Tempo Goblet Squat (3-1-1)', cat: 'Forza / Grind', target: '6-8 rep', cue: '3 sec in discesa e fermo netto.' },
+        { id: 'kb61', name: 'KB Hollow Body Hold', cat: 'Core / Anti-Rotazione', target: '20-40 sec', cue: 'Lombare incollata a terra e scapole staccate.' },
+        { id: 'kb62', name: 'KB Suitcase Crunch / Side Bend', cat: 'Core / Anti-Rotazione', target: '10-12 rep / lato', cue: 'Flessione laterale controllata senza slanci.' },
+        { id: 'kb63', name: 'KB Russian Twist', cat: 'Core / Anti-Rotazione', target: '20 rep', cue: 'Rotazione guidata dal torace, non dalle braccia.' },
+        { id: 'kb64', name: 'KB Dead Bug con Carico', cat: 'Core / Anti-Rotazione', target: '8-10 rep / lato', cue: 'Estensione lenta e costole chiuse.' },
+        { id: 'kb65', name: 'KB Pallof / Anti-Rotation Hold', cat: 'Core / Anti-Rotazione', target: '20-30 sec / lato', cue: 'Resisti alla torsione tenendo il KB al petto.' },
+        { id: 'kb66', name: 'KB Side Plank con KB', cat: 'Core / Anti-Rotazione', target: '20-30 sec / lato', cue: 'Anca alta e allineamento testa-piedi.' },
+        { id: 'kb67', name: 'KB Turkish Get-Up Half', cat: 'Core / Anti-Rotazione', target: '3-4 rep / lato', cue: 'Fermati al ponte o al gomito con controllo.' },
+        { id: 'kb68', name: 'KB Bent Press', cat: 'Core / Anti-Rotazione', target: '3-5 rep / lato', cue: 'Infila il corpo sotto il KB senza forzare.' },
+        { id: 'kb69', name: 'KB Overhead Sit-Up', cat: 'Core / Anti-Rotazione', target: '8-10 rep / lato', cue: 'Braccio bloccato in alto durante la risalita.' },
+        { id: 'kb70', name: 'KB Dragon Flag / Leg Raise', cat: 'Core / Anti-Rotazione', target: '6-10 rep', cue: 'Controllo eccentrico fino a sfiorare il suolo.' },
+        { id: 'kb71', name: 'KB Suitcase March', cat: 'Core / Anti-Rotazione', target: '30-40 sec / lato', cue: 'Ginocchio su e tronco immobile.' },
+        { id: 'kb72', name: 'KB Rack March', cat: 'Core / Anti-Rotazione', target: '30-40 sec / lato', cue: 'Gomito in appoggio e respirazione diaframmatica.' },
+        { id: 'kb73', name: 'KB Windmill Low', cat: 'Core / Anti-Rotazione', target: '4-5 rep / lato', cue: 'Mobilità d anca e spalla sempre attiva.' },
+        { id: 'kb74', name: 'KB Plank Drag', cat: 'Core / Anti-Rotazione', target: '12-16 rep', cue: 'Trascina il KB senza muovere i fianchi.' },
+        { id: 'kb75', name: 'KB Bird-Dog con KB', cat: 'Core / Anti-Rotazione', target: '6-8 rep / lato', cue: 'Estensione opposta senza inarcare la schiena.' },
+        { id: 'kb76', name: 'Double KB Farmer Carry', cat: 'Carry / Mobilità', target: '40-60 m', cue: 'Passo corto e postura alta.' },
+        { id: 'kb77', name: 'Double KB Rack Carry', cat: 'Carry / Mobilità', target: '30-40 m', cue: 'Polsi dritti e addome in tenuta.' },
+        { id: 'kb78', name: 'KB Waiter Walk (1-Arm OH)', cat: 'Carry / Mobilità', target: '25-30 m / lato', cue: 'Lock-out completo e spalla lontana dall orecchio.' },
+        { id: 'kb79', name: 'KB Bottom-Up Carry', cat: 'Carry / Mobilità', target: '20-30 m / lato', cue: 'Equilibrio attivo e avambraccio rigido.' },
+        { id: 'kb80', name: 'KB Offset Carry (Rack + Farmer)', cat: 'Carry / Mobilità', target: '30-40 m', cue: 'Compensa l asimmetria con il core.' },
+        { id: 'kb81', name: 'KB Hip Bridge / Glute Bridge', cat: 'Carry / Mobilità', target: '12-15 rep', cue: 'Estensione completa dell anca senza iperestendere.' },
+        { id: 'kb82', name: 'KB Ankle Mobility Pry Squat', cat: 'Carry / Mobilità', target: '45-60 sec', cue: 'Spingi le ginocchia in fuori con il peso al centro.' },
+        { id: 'kb83', name: 'KB Thoracic Bridge', cat: 'Carry / Mobilità', target: '4-6 rep / lato', cue: 'Apertura graduale del petto e della spalla.' },
+        { id: 'kb84', name: 'KB Arm Bar', cat: 'Carry / Mobilità', target: '30-45 sec / lato', cue: 'Rotazione controllata per la cuffia dei rotatori.' },
+        { id: 'kb85', name: 'KB 90/90 Hip Switch con KB', cat: 'Carry / Mobilità', target: '8-10 rep', cue: 'Rotazione interna ed esterna fluida delle anche.' },
+        { id: 'kb86', name: 'KB Scapular Pull-Over', cat: 'Carry / Mobilità', target: '10-12 rep', cue: 'Allunga e richiama le scapole a terra.' },
+        { id: 'kb87', name: 'KB Jefferson Curl Leggero', cat: 'Carry / Mobilità', target: '3-5 rep', cue: 'Articolazione lenta vertebra per vertebra.' },
+        { id: 'kb88', name: 'KB Kneeling Hip Flexor Stretch', cat: 'Carry / Mobilità', target: '30-45 sec / lato', cue: 'Retroversione del bacino prima di avanzare.' },
+        { id: 'kb89', name: 'KB Overhead Good Morning', cat: 'Carry / Mobilità', target: '8-10 rep', cue: 'Cerniera d anca pulita con braccia in linea.' },
+        { id: 'kb90', name: 'KB Crawl / Bear Hold', cat: 'Carry / Mobilità', target: '20-30 m', cue: 'Ginocchia basse e appoggio morbido.' },
+        { id: 'kb91', name: 'KB Breathing Goblet Squat', cat: 'Carry / Mobilità', target: '5 respiri / rep', cue: 'Espansione costale in accosciata per il recupero.' }
+      ];
 
       function buildInitialMesocycles() {
         return [
@@ -827,7 +861,7 @@
                   { id: 'm2d3', name: 'Rematore Pulley / Macchina', weeks: ['4x10', '4x11 (+2.5%)', '4x12 (+5%)', '2x8'], rest: 90, anim: 'arc', load: 'Pulley' },
                   { id: 'm2d4', name: 'Chest Press / Panca Manubri', weeks: ['4x10', '4x11 (+2.5%)', '4x12 (+5%)', '2x8'], rest: 90, anim: 'dip', load: 'Manubri' },
                   { id: 'm2d5', name: 'Superset Braccia (Curl + Pushdown)', weeks: ['3x12+12', '3x12+12', '3x12+12', '2x10+10'], rest: 60, anim: 'dip', load: 'Superset' },
-                  { id: 'm2d6', name: 'EMOM 15\' Core Esplosivo KB', weeks: ['3 Round (15\')', '3 Round (15\')', '4 Round (20\')', '2 Round (10\')'], rest: 60, anim: 'kb', load: 'EMOM' },
+                  { id: 'm2d6', name: "EMOM 15' Core Esplosivo KB", weeks: ["3 Round (15')", "3 Round (15')", "4 Round (20')", "2 Round (10')"], rest: 60, anim: 'kb', load: 'EMOM' },
                   { id: 'm2d7', name: 'Finisher KB & Core', weeks: ['3 Round', '4 Round', '4 Round', '2 Round'], rest: 90, anim: 'kb', load: '7 stazioni', isFinisher: true }
                 ]
               },
@@ -919,6 +953,7 @@
           kbLibrary: clone(DEFAULT_KB_LIBRARY),
           kbSelectedIds: ['kb1', 'kb5', 'kb10'],
           kbCatFilter: 'Tutti',
+          kbLimit: 91,
           calcBw: 75,
           calc1rm: 35
         };
@@ -933,7 +968,17 @@
           var out = Object.assign({}, def, parsed);
           if (!Array.isArray(out.mesocycles) || out.mesocycles.length === 0) out.mesocycles = buildInitialMesocycles();
           if (!out.mesocycles.some(function (m) { return m.id === out.activeMesoId; })) out.activeMesoId = out.mesocycles[0].id;
-          if (!Array.isArray(out.kbLibrary) || out.kbLibrary.length === 0) out.kbLibrary = clone(DEFAULT_KB_LIBRARY);
+          if (!Array.isArray(out.kbLibrary) || out.kbLibrary.length < DEFAULT_KB_LIBRARY.length) {
+            var existingIds = {};
+            (Array.isArray(out.kbLibrary) ? out.kbLibrary : []).forEach(function (item) {
+              if (item && item.id) existingIds[item.id] = true;
+            });
+            var merged = Array.isArray(out.kbLibrary) ? out.kbLibrary.slice() : [];
+            DEFAULT_KB_LIBRARY.forEach(function (item) {
+              if (!existingIds[item.id]) merged.push(clone(item));
+            });
+            out.kbLibrary = merged;
+          }
           if (!Array.isArray(out.kbSelectedIds)) out.kbSelectedIds = [];
           if (!Array.isArray(out.history)) out.history = [];
           if (!Array.isArray(out.recoveryBpms)) out.recoveryBpms = [];
@@ -942,6 +987,10 @@
           if (!out.completed) out.completed = {};
           if (!out.week5Checks) out.week5Checks = {};
           if (!out.week5Results) out.week5Results = {};
+          var lim = parseInt(out.kbLimit, 10);
+          if (isNaN(lim) || lim < DEFAULT_KB_LIBRARY.length) out.kbLimit = out.kbLibrary.length;
+          else if (lim > out.kbLibrary.length) out.kbLimit = out.kbLibrary.length;
+          else out.kbLimit = lim;
           return out;
         } catch (e) {
           return buildDefaultState();
@@ -950,6 +999,16 @@
 
       var state = loadState();
       var expandedExId = null;
+      var selectedWorkoutIds = [];
+      var selectedHistoryIds = [];
+
+      function getLimitedKbLibrary() {
+        var lim = Math.max(1, Math.min(state.kbLibrary.length, parseInt(state.kbLimit, 10) || state.kbLibrary.length));
+        var base = state.kbCatFilter === 'Tutti'
+          ? state.kbLibrary
+          : state.kbLibrary.filter(function (x) { return x.cat === state.kbCatFilter; });
+        return base.slice(0, lim);
+      }
 
       function saveState() {
         try {
@@ -975,7 +1034,6 @@
         return mesoId + '_' + dayCode + '_' + weekIdx + '_' + exId;
       }
 
-      // ==================== TOAST & MODALI ====================
       var toastTimer = null;
       function showToast(msg) {
         var el = document.getElementById('toast');
@@ -1000,7 +1058,6 @@
         el.classList.remove('flex');
       }
 
-      // ==================== AUDIO & VOCE ====================
       var audioCtx = null;
       function beep(freq, dur) {
         try {
@@ -1047,7 +1104,6 @@
         b.style.opacity = state.voiceEnabled ? '1' : '0.45';
       }
 
-      // ==================== TIMER SESSIONE ====================
       var sessionSec = 0;
       var sessionRun = false;
       var sessionIv = null;
@@ -1093,7 +1149,6 @@
         updateSessionUI();
       }
 
-      // ==================== TIMER RECUPERO ====================
       var restTotal = 150;
       var restRem = 150;
       var restRun = false;
@@ -1180,7 +1235,6 @@
         if (state.activeTab === 'dash') renderDash();
       }
 
-      // ==================== NAVIGAZIONE TAB ====================
       function switchTab(name) {
         state.activeTab = name;
         saveState();
@@ -1200,7 +1254,6 @@
         if (name === 'history') renderHistory();
       }
 
-      // ==================== RENDER SCHEDA ====================
       function renderWorkout() {
         var meso = getActiveMeso();
         var day = getActiveDay();
@@ -1215,6 +1268,9 @@
 
         var fLen = (meso.finisher || FINISHER_M3).length;
         document.getElementById('finisher-card-title').textContent = '🔥 Finisher KB & Core (' + fLen + ' Stazioni)';
+
+        var selCntEl = document.getElementById('workout-sel-count');
+        if (selCntEl) selCntEl.textContent = selectedWorkoutIds.length + ' sel.';
 
         var dayCodes = Object.keys(meso.days);
         var daySel = document.getElementById('day-selector');
@@ -1280,6 +1336,7 @@
         exBox.innerHTML = day.exercises.map(function (ex, idx) {
           var key = exKey(meso.id, day.code, state.activeWeek, ex.id);
           var done = Boolean(state.completed[key]);
+          var checkedEx = selectedWorkoutIds.indexOf(ex.id) !== -1;
           var logs = state.setLogs[key] || [];
           var last = state.lastByName[ex.name.toLowerCase()];
           var isOpen = expandedExId === ex.id;
@@ -1287,8 +1344,9 @@
           var defKg = Array.isArray(ex.defaultKg) ? (ex.defaultKg[state.activeWeek] || 0) : (last ? last.kg : 0);
           var lastTxt = last ? ((last.kg > 0 ? '+' + last.kg + 'kg' : 'BW') + ' × ' + last.reps + (last.rpe ? ' @RPE' + last.rpe : '') + (last.bpm ? ' ❤️' + last.bpm : '')) : '—';
 
-          var html = '<article class="card rounded-2xl p-3 space-y-2.5 ' + (done ? 'opacity-70 border-[#a3e635]/40' : '') + '">';
+          var html = '<article class="card rounded-2xl p-3 space-y-2.5 ' + (done ? 'opacity-70 border-[#a3e635]/40' : (checkedEx ? 'border-[#f97316]/60' : '')) + '">';
           html += '<div class="flex items-start justify-between gap-2">';
+          html += '<button type="button" onclick="window.app.toggleWorkoutSel(\'' + ex.id + '\')" class="w-7 h-7 rounded-lg text-xs font-black shrink-0 ' + (checkedEx ? 'bg-[#f97316] text-[#0d1117]' : 'bg-[#21262d] text-slate-400') + '">' + (checkedEx ? '☑' : '☐') + '</button>';
           html += '<button type="button" onclick="window.app.toggleExDone(\'' + ex.id + '\')" class="flex items-start gap-2.5 text-left flex-1 min-w-0">';
           html += '<span class="w-8 h-8 rounded-xl flex items-center justify-center text-xs font-black shrink-0 ' + (done ? 'bg-[#a3e635] text-[#0d1117]' : 'bg-[#21262d] text-slate-300') + '">' + (done ? '✓' : (idx + 1)) + '</span>';
           html += '<div class="min-w-0"><div class="text-sm font-black text-white leading-snug ' + (done ? 'line-through text-slate-400' : '') + '">' + esc(ex.name) + '</div>';
@@ -1350,10 +1408,15 @@
         startRestAuto(ex.rest || 90, ex.name);
       }
 
-      // ==================== KB LAB ====================
       function renderKbLab() {
+        var limInp = document.getElementById('kb-limit-input');
+        if (limInp) {
+          limInp.max = String(state.kbLibrary.length || DEFAULT_KB_LIBRARY.length);
+          limInp.value = String(state.kbLimit || state.kbLibrary.length);
+        }
+        var list = getLimitedKbLibrary();
         document.getElementById('kb-selected-count').textContent = state.kbSelectedIds.length + ' sel.';
-        document.getElementById('kb-total-count').textContent = state.kbLibrary.length + ' esercizi';
+        document.getElementById('kb-total-count').textContent = list.length + ' / ' + state.kbLibrary.length + ' esercizi';
 
         var cats = ['Tutti', 'Balistici', 'Forza / Grind', 'Core / Anti-Rotazione', 'Carry / Mobilità'];
         document.getElementById('kb-cat-filters').innerHTML = cats.map(function (c) {
@@ -1377,10 +1440,6 @@
           }).join('');
         }
 
-        var list = state.kbCatFilter === 'Tutti'
-          ? state.kbLibrary
-          : state.kbLibrary.filter(function (x) { return x.cat === state.kbCatFilter; });
-
         document.getElementById('kb-catalog-list').innerHTML = list.map(function (k) {
           var sel = state.kbSelectedIds.indexOf(k.id) !== -1;
           return '<button type="button" onclick="window.app.toggleKb(\'' + k.id + '\')" class="w-full text-left card-2 rounded-xl p-2.5 ' + (sel ? 'border-[#a3e635]/60' : '') + '">' +
@@ -1392,7 +1451,6 @@
         }).join('');
       }
 
-      // ==================== DASHBOARD ====================
       function render1RMCalc() {
         var bw = Math.max(30, parseFloat(document.getElementById('calc-bw').value) || 75);
         var add = Math.max(0, parseFloat(document.getElementById('calc-1rm').value) || 0);
@@ -1434,7 +1492,6 @@
         document.getElementById('calc-1rm').value = state.calc1rm || 35;
         render1RMCalc();
 
-        // SVG Volume per giorno
         var codes = Object.keys(meso.days);
         var bars = codes.map(function (c) {
           var cnt = 0;
@@ -1458,7 +1515,6 @@
               '<text x="' + (i * colW + colW / 2) + '" y="74" text-anchor="middle" fill="#94a3b8" font-size="9" font-weight="700">' + esc(b.lbl) + '</text>';
           }).join('') + '</svg>';
 
-        // SVG BPM recenti
         var recentBpms = allBpms.slice(-8);
         if (recentBpms.length === 0) {
           document.getElementById('dash-bpm-svg').innerHTML = '<div class="text-[11px] text-slate-400 text-center py-3">Registra almeno un BPM per vedere il grafico.</div>';
@@ -1489,12 +1545,14 @@
         }).join('');
       }
 
-      // ==================== STORICO ====================
       function renderHistory() {
         var filter = document.getElementById('history-filter').value || 'ALL';
         var list = filter === 'ALL'
           ? state.history
           : state.history.filter(function (h) { return h.mesoCode === filter; });
+
+        var selEl = document.getElementById('history-sel-count');
+        if (selEl) selEl.textContent = selectedHistoryIds.length + ' sel.';
 
         var box = document.getElementById('history-list');
         if (list.length === 0) {
@@ -1502,10 +1560,13 @@
           return;
         }
         box.innerHTML = list.map(function (h) {
-          return '<div class="card rounded-2xl p-3.5 space-y-2">' +
+          var chk = selectedHistoryIds.indexOf(h.id) !== -1;
+          return '<div class="card rounded-2xl p-3.5 space-y-2 ' + (chk ? 'border-[#f97316]/60' : '') + '">' +
             '<div class="flex items-start justify-between gap-2">' +
-            '<div><div class="text-[10px] font-black text-[#a3e635]">' + esc(h.date) + ' · ' + esc(h.mesoCode) + ' · Sett. ' + h.weekNum + '</div>' +
-            '<div class="text-sm font-black text-white">' + esc(h.title) + '</div></div>' +
+            '<div class="flex items-start gap-2 min-w-0">' +
+            '<button type="button" onclick="window.app.toggleHistorySel(\'' + h.id + '\')" class="w-7 h-7 rounded-lg text-xs font-black shrink-0 ' + (chk ? 'bg-[#f97316] text-[#0d1117]' : 'bg-[#21262d] text-slate-400') + '">' + (chk ? '☑' : '☐') + '</button>' +
+            '<div class="min-w-0"><div class="text-[10px] font-black text-[#a3e635]">' + esc(h.date) + ' · ' + esc(h.mesoCode) + ' · Sett. ' + h.weekNum + '</div>' +
+            '<div class="text-sm font-black text-white">' + esc(h.title) + '</div></div></div>' +
             '<button type="button" onclick="window.app.delHistory(\'' + h.id + '\')" class="px-2 py-1 rounded-lg bg-[#21262d] text-[#f97316] text-xs font-bold">✕</button></div>' +
             '<div class="flex flex-wrap gap-1.5 text-[10px] font-bold">' +
             '<span class="px-2 py-1 rounded-lg bg-[#21262d]">⏱ ' + esc(h.duration) + '</span>' +
@@ -1517,7 +1578,6 @@
         }).join('');
       }
 
-      // ==================== DEMO TECNICA ====================
       var DEMO_INFO = {
         arc: [
           ['1. Setup & Presa', 'Impugnatura salda o False Grip, corpo in leggera Hollow.'],
@@ -1559,7 +1619,6 @@
         document.getElementById('demo-btn-pause').textContent = demoPaused ? '▶ Riprendi' : '⏸ Pausa';
       }
 
-      // ==================== API PUBBLICA WINDOW.APP ====================
       window.openMesoModal = function () {
         document.getElementById('meso-list').innerHTML = state.mesocycles.map(function (m) {
           var act = m.id === state.activeMesoId;
@@ -1776,7 +1835,9 @@
         var day = getActiveDay();
         var rounds = parseInt(document.getElementById('kb-rounds').value, 10) || 4;
         var rest = parseInt(document.getElementById('kb-rest').value, 10) || 60;
-        state.kbSelectedIds.forEach(function (id, i) {
+        var lim = Math.max(1, Math.min(state.kbSelectedIds.length, parseInt(state.kbLimit, 10) || state.kbSelectedIds.length));
+        var idsToSend = state.kbSelectedIds.slice(0, lim);
+        idsToSend.forEach(function (id, i) {
           var k = state.kbLibrary.find(function (x) { return x.id === id; });
           if (!k) return;
           day.exercises.push({
@@ -1790,7 +1851,7 @@
         });
         saveState();
         switchTab('workout');
-        showToast('Aggiunti ' + state.kbSelectedIds.length + ' esercizi KB a ' + day.short);
+        showToast('Aggiunti ' + idsToSend.length + ' esercizi KB a ' + day.short);
       };
 
       window.app = {
@@ -1799,6 +1860,7 @@
           state.activeWeek = 0;
           state.activeDay = 'A';
           expandedExId = null;
+          selectedWorkoutIds = [];
           saveState();
           closeModal('modal-meso');
           renderWorkout();
@@ -1807,6 +1869,7 @@
         selectDay: function (c) {
           state.activeDay = c;
           expandedExId = null;
+          selectedWorkoutIds = [];
           saveState();
           renderWorkout();
         },
@@ -1904,6 +1967,20 @@
           saveState();
           renderKbLab();
         },
+        setKbLimit: function (v) {
+          var n = parseInt(v, 10);
+          if (isNaN(n)) n = state.kbLibrary.length;
+          state.kbLimit = Math.max(1, Math.min(state.kbLibrary.length, n));
+          saveState();
+          renderKbLab();
+          showToast('Limite KB: ' + state.kbLimit);
+        },
+        resetKbLimit: function () {
+          state.kbLimit = state.kbLibrary.length || DEFAULT_KB_LIBRARY.length;
+          saveState();
+          renderKbLab();
+          showToast('Limite ripristinato a ' + state.kbLimit + ' KB');
+        },
         toggleKb: function (id) {
           var i = state.kbSelectedIds.indexOf(id);
           if (i === -1) state.kbSelectedIds.push(id);
@@ -1921,6 +1998,97 @@
           saveState();
           renderKbLab();
         },
+        toggleWorkoutSel: function (id) {
+          var i = selectedWorkoutIds.indexOf(id);
+          if (i === -1) selectedWorkoutIds.push(id); else selectedWorkoutIds.splice(i, 1);
+          renderWorkout();
+        },
+        selectAllWorkoutEx: function () {
+          selectedWorkoutIds = getActiveDay().exercises.map(function (e) { return e.id; });
+          renderWorkout();
+        },
+        clearWorkoutSel: function () { selectedWorkoutIds = []; renderWorkout(); },
+        copySelectedWorkoutEx: function () {
+          var day = getActiveDay();
+          var copies = day.exercises.filter(function (e) { return selectedWorkoutIds.indexOf(e.id) !== -1; })
+            .map(function (e, i) {
+              var cp = clone(e);
+              cp.id = e.id + '_cp_' + Date.now() + '_' + i;
+              cp.name = e.name + ' (Copia)';
+              cp.isFinisher = false;
+              return cp;
+            });
+          if (!copies.length) { showToast('Seleziona almeno un esercizio'); return; }
+          day.exercises = day.exercises.concat(copies);
+          selectedWorkoutIds = [];
+          saveState();
+          renderWorkout();
+          showToast('Copiati ' + copies.length + ' esercizi');
+        },
+        deleteSelectedWorkoutEx: function () {
+          var day = getActiveDay();
+          if (!selectedWorkoutIds.length) { showToast('Seleziona almeno un esercizio'); return; }
+          day.exercises = day.exercises.filter(function (e) { return selectedWorkoutIds.indexOf(e.id) === -1; });
+          selectedWorkoutIds = [];
+          saveState();
+          renderWorkout();
+          showToast('Esercizi eliminati');
+        },
+        copySelectedKbCatalog: function () {
+          var copies = state.kbLibrary.filter(function (k) { return state.kbSelectedIds.indexOf(k.id) !== -1; })
+            .map(function (k, i) {
+              var cp = clone(k);
+              cp.id = k.id + '_cp_' + Date.now() + '_' + i;
+              cp.name = k.name + ' (Copia)';
+              return cp;
+            });
+          if (!copies.length) { showToast('Seleziona almeno un KB'); return; }
+          state.kbLibrary = copies.concat(state.kbLibrary);
+          saveState();
+          renderKbLab();
+          showToast('Copiati ' + copies.length + ' KB');
+        },
+        deleteSelectedKbCatalog: function () {
+          if (!state.kbSelectedIds.length) { showToast('Seleziona almeno un KB'); return; }
+          state.kbLibrary = state.kbLibrary.filter(function (k) { return state.kbSelectedIds.indexOf(k.id) === -1; });
+          state.kbSelectedIds = [];
+          saveState();
+          renderKbLab();
+          showToast('KB eliminati');
+        },
+        toggleHistorySel: function (id) {
+          var i = selectedHistoryIds.indexOf(id);
+          if (i === -1) selectedHistoryIds.push(id); else selectedHistoryIds.splice(i, 1);
+          renderHistory();
+        },
+        selectAllHistory: function () {
+          selectedHistoryIds = state.history.map(function (h) { return h.id; });
+          renderHistory();
+        },
+        clearHistorySel: function () { selectedHistoryIds = []; renderHistory(); },
+        copySelectedHistory: function () {
+          var copies = state.history.filter(function (h) { return selectedHistoryIds.indexOf(h.id) !== -1; })
+            .map(function (h, i) {
+              var cp = clone(h);
+              cp.id = 'h_' + Date.now() + '_' + i;
+              cp.title = h.title + ' (Copia)';
+              return cp;
+            });
+          if (!copies.length) { showToast('Seleziona almeno un allenamento'); return; }
+          state.history = copies.concat(state.history);
+          selectedHistoryIds = [];
+          saveState();
+          renderHistory();
+          showToast('Copiati ' + copies.length + ' allenamenti');
+        },
+        deleteSelectedHistory: function () {
+          if (!selectedHistoryIds.length) { showToast('Seleziona almeno un allenamento'); return; }
+          state.history = state.history.filter(function (h) { return selectedHistoryIds.indexOf(h.id) === -1; });
+          selectedHistoryIds = [];
+          saveState();
+          renderHistory();
+          showToast('Allenamenti eliminati');
+        },
         delHistory: function (id) {
           state.history = state.history.filter(function (h) { return h.id !== id; });
           saveState();
@@ -1929,7 +2097,6 @@
         }
       };
 
-      // Avvio sicuro
       updateSessionUI();
       updateRestUI();
       updateVoiceUI();
