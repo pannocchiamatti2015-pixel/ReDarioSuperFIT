@@ -2,1866 +2,405 @@
 <html lang="it">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <meta name="theme-color" content="#0d1117" />
-  <meta name="mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="apple-mobile-web-app-title" content="ReDarioSuperFIT" />
-  <link id="manifest-link" rel="manifest" href="./manifest.webmanifest" />
-  <link rel="icon" type="image/svg+xml" href="./icon-192.svg" />
-  <link rel="apple-touch-icon" href="./icon-192.svg" />
-  <title>ReDarioSuperFIT — Mesociclo 3</title>
-  <script src="https://cdn.tailwindcss.com"></script>
-  <script>
-    tailwind.config = {
-      theme: {
-        extend: {
-          colors: {
-            bgmain: '#0d1117',
-            surface: '#161b22',
-            surface2: '#21262d',
-            limeacc: '#a3e635',
-            orangeacc: '#f97316'
-          }
-        }
-      }
-    };
-  </script>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0b0d10" />
+  <title>ReDarioSuperFIT — KB Lab</title>
+  <link rel="manifest" href="manifest.webmanifest" />
   <style>
-    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    :root {
+      --bg: #0b0d10;
+      --panel: #14181f;
+      --panel-2: #1b2029;
+      --border: #2a313d;
+      --text: #f3f6fa;
+      --muted: #9aa4b2;
+      --accent: #a3e635;
+      --accent-soft: rgba(163, 230, 53, 0.14);
+      --orange: #fb923c;
+    }
+    * { box-sizing: border-box; }
     body {
       margin: 0;
-      background: #0d1117;
-      color: #f0f6fc;
-      font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      overflow-x: hidden;
+      font-family: system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding: 16px 14px 96px;
     }
-    input, select, textarea, button { font-family: inherit; }
-    .card {
-      background: #161b22;
-      border: 1px solid rgba(255,255,255,0.08);
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
     }
-    .card-2 {
-      background: #0d1117;
-      border: 1px solid rgba(255,255,255,0.08);
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .logo {
+      width: 40px; height: 40px; border-radius: 12px;
+      background: linear-gradient(135deg, #22d3ee, #8b5cf6);
+      display: grid; place-items: center; font-weight: 800; color: #0b0d10;
     }
-    .no-scrollbar::-webkit-scrollbar { display: none; }
-    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
-    .fade-in { animation: fadeIn 0.18s ease-out; }
-    @keyframes fadeIn {
-      from { opacity: 0; transform: translateY(4px); }
-      to { opacity: 1; transform: translateY(0); }
+    .title { font-weight: 700; font-size: 16px; }
+    .subtitle { color: var(--muted); font-size: 12px; }
+    .actions { display: flex; gap: 8px; flex-wrap: wrap; }
+    button, label.btn {
+      background: var(--panel-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 12px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
     }
-    @keyframes demoPulse {
-      0%, 100% { transform: translateY(0px); }
-      50% { transform: translateY(-10px); }
+    button.primary {
+      background: var(--accent);
+      color: #0b0d10;
+      border-color: var(--accent);
     }
-    @keyframes demoArc {
-      0%, 100% { transform: translate(0px, 14px); }
-      45% { transform: translate(12px, -2px); }
-      75% { transform: translate(2px, -16px); }
+    .card-box {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px;
+      margin-bottom: 14px;
     }
-    .anim-float { animation: demoPulse 2.2s ease-in-out infinite; }
-    .anim-arc { animation: demoArc 2.6s ease-in-out infinite; }
-    .demo-slow .anim-float, .demo-slow .anim-arc { animation-duration: 4.8s !important; }
-    .demo-paused .anim-float, .demo-paused .anim-arc { animation-play-state: paused !important; }
+    .row-between {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    }
+    .timer { font-size: 26px; font-weight: 800; font-variant-numeric: tabular-nums; }
+    .search {
+      width: 100%;
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 14px;
+      margin-top: 10px;
+    }
+    .chips {
+      display: flex; gap: 8px; overflow-x: auto; padding: 10px 0 2px;
+      scrollbar-width: none;
+    }
+    .chip {
+      flex: 0 0 auto;
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+    .chip.active {
+      background: var(--orange);
+      border-color: var(--orange);
+      color: #0b0d10;
+    }
+    .list { display: grid; gap: 10px; }
+    .kb-card {
+      width: 100%;
+      text-align: left;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 13px;
+      display: grid;
+      gap: 6px;
+    }
+    .kb-card.is-selected {
+      border-color: var(--accent);
+      background: linear-gradient(0deg, var(--accent-soft), var(--panel));
+    }
+    .kb-top {
+      display: flex; justify-content: space-between; align-items: flex-start; gap: 10px;
+      font-weight: 700; font-size: 14px;
+    }
+    .kb-reps { color: var(--accent); font-size: 12px; white-space: nowrap; }
+    .kb-group { color: var(--orange); font-size: 12px; font-weight: 600; }
+    .bottom-bar {
+      position: fixed; left: 0; right: 0; bottom: 0;
+      background: rgba(11, 13, 16, 0.94);
+      backdrop-filter: blur(10px);
+      border-top: 1px solid var(--border);
+      padding: 10px 14px;
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    }
   </style>
 </head>
-<body class="bg-[#0d1117] text-slate-100 min-h-screen">
-
-  <div class="w-full max-w-md mx-auto min-h-screen flex flex-col relative pb-56">
-
-    <!-- HEADER COMPATTO -->
-    <header class="sticky top-0 z-30 bg-[#0d1117]/95 backdrop-blur-md border-b border-white/10 px-3 py-2.5 flex items-center justify-between gap-2">
-      <div class="flex items-center gap-2 min-w-0">
-        <div class="w-9 h-9 rounded-xl bg-[#a3e635] text-[#0d1117] font-black flex items-center justify-center text-sm shrink-0">
-          RD
-        </div>
-        <div class="min-w-0">
-          <div class="flex items-center gap-1.5">
-            <h1 class="text-sm font-black tracking-tight text-white truncate">ReDarioSuperFIT</h1>
-            <button
-              type="button"
-              id="header-meso-badge"
-              onclick="openMesoModal()"
-              class="text-[10px] font-black px-2 py-0.5 rounded-lg bg-[#f97316]/20 text-[#f97316] border border-[#f97316]/30 shrink-0"
-            >
-              M3 ▾
-            </button>
-          </div>
-          <p id="header-meso-sub" class="text-[10px] text-slate-400 truncate">Mesociclo 3: Picco, Qualità MU & Skill</p>
-        </div>
-      </div>
-      <div class="flex items-center gap-1 shrink-0">
-        <button
-          type="button"
-          onclick="openMesoModal()"
-          class="px-2.5 py-2 rounded-xl bg-[#161b22] border border-white/10 text-[11px] font-extrabold text-slate-200 active:scale-95"
-        >
-          📂 Mesi
-        </button>
-        <button
-          type="button"
-          onclick="openProgModal()"
-          class="px-2.5 py-2 rounded-xl bg-[#161b22] border border-[#f97316]/30 text-[11px] font-extrabold text-[#f97316] active:scale-95"
-        >
-          💾 .prog
-        </button>
-      </div>
-    </header>
-
-    <!-- TIMER COMPLESSIVO SESSIONE SEMPRE VISIBILE -->
-    <div class="sticky top-[57px] z-20 bg-[#0d1117]/95 backdrop-blur-md border-b border-white/10 px-3 py-2">
-      <div class="card rounded-2xl px-3 py-2 flex items-center justify-between gap-2 border border-[#a3e635]/25">
-        <div class="flex items-center gap-2 min-w-0">
-          <span id="session-dot" class="w-2.5 h-2.5 rounded-full bg-slate-500 shrink-0"></span>
-          <div>
-            <div class="text-[9px] font-extrabold uppercase tracking-wider text-slate-400 leading-none">Timer Sessione</div>
-            <div id="session-clock" class="text-lg font-black text-white tabular-nums leading-tight mt-0.5">00:00:00</div>
-          </div>
-        </div>
-        <div class="flex items-center gap-1.5 shrink-0">
-          <button
-            type="button"
-            id="session-toggle-btn"
-            onclick="toggleSessionTimer()"
-            class="px-3.5 py-2 rounded-xl bg-[#a3e635] text-[#0d1117] text-xs font-black active:scale-95"
-          >
-            ▶ Avvia
-          </button>
-          <button
-            type="button"
-            onclick="resetSessionTimer()"
-            class="px-2.5 py-2 rounded-xl bg-[#21262d] border border-white/10 text-xs font-extrabold text-slate-200 active:scale-95"
-            title="Reset timer sessione"
-          >
-            ↺
-          </button>
-        </div>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="logo">RD</div>
+      <div>
+        <div class="title">ReDarioSuperFIT</div>
+        <div class="subtitle" id="selectedCount">0 esercizi in sessione</div>
       </div>
     </div>
+    <div class="actions">
+      <button type="button" class="primary" id="exportProgBtn">Esporta .prog</button>
+      <label class="btn" for="importProgInput">Importa .prog</label>
+      <input type="file" id="importProgInput" accept=".prog,.json" hidden />
+    </div>
+  </header>
 
-    <!-- CONTENUTO PRINCIPALE -->
-    <main class="flex-1 px-3 pt-3 space-y-3">
-
-      <!-- ==================== TAB 1: SCHEDA ==================== -->
-      <section id="tab-workout" class="space-y-3 fade-in">
-        <!-- Info giorno & selettori -->
-        <div class="card rounded-2xl p-3.5 space-y-3">
-          <div class="flex items-start justify-between gap-2">
-            <div class="min-w-0">
-              <div id="meso-info-tag" class="text-[10px] font-extrabold uppercase tracking-wider text-[#a3e635]">
-                M3 · 5 SETTIMANE (3 CARICO + SCARICO + TEST)
-              </div>
-              <h2 id="day-title" class="text-base font-black text-white leading-snug mt-0.5">
-                Giorno A: Muscle Up, Spinta Verticale & Controllo
-              </h2>
-            </div>
-            <button
-              type="button"
-              onclick="openSaveSessionModal()"
-              class="px-3 py-2.5 rounded-xl bg-[#a3e635] text-[#0d1117] text-xs font-black shrink-0 active:scale-95"
-            >
-              ✓ Salva
-            </button>
-          </div>
-
-          <p id="day-focus" class="text-[11px] text-slate-300 leading-relaxed card-2 rounded-xl p-2.5"></p>
-
-          <!-- Selettore Giorni -->
-          <div id="day-selector" class="grid grid-cols-5 gap-1.5"></div>
-
-          <!-- Selettore Settimane -->
-          <div class="pt-2 border-t border-white/10 space-y-1.5">
-            <div class="flex items-center justify-between text-[11px]">
-              <span class="text-slate-400 font-bold">Settimana attiva</span>
-              <span id="week-status-badge" class="font-black text-[#a3e635]">Sett. 1 · Carico</span>
-            </div>
-            <div id="week-selector" class="grid grid-cols-5 gap-1.5"></div>
-          </div>
-
-          <!-- Banner Scarico Sett. 4 -->
-          <div id="deload-banner" class="hidden rounded-xl bg-[#f97316]/15 border border-[#f97316]/40 px-3 py-2 text-[11px] text-slate-100 leading-snug">
-            <strong class="text-[#f97316]">⚡ Settimana 4 — Scarico Attivo:</strong> volume ridotto, buffer alto e massima cura tecnica.
-          </div>
-
-          <!-- Banner Test Sett. 5 -->
-          <div id="test-banner" class="hidden rounded-xl bg-[#a3e635]/15 border border-[#a3e635]/40 px-3 py-2 text-[11px] text-slate-100 leading-snug">
-            <strong class="text-[#a3e635]">🎯 Settimana 5 — Test & Verifica Obiettivi:</strong> spunta ogni obiettivo raggiunto e registra il tuo risultato.
-          </div>
-        </div>
-
-        <!-- Card Finisher KB & Core -->
-        <div class="card rounded-2xl p-3 flex items-center justify-between gap-2 border border-[#f97316]/30">
-          <div class="min-w-0">
-            <div class="text-[10px] font-extrabold uppercase text-[#f97316]">Fine Seduta</div>
-            <div id="finisher-card-title" class="text-xs font-black text-white truncate">🔥 Finisher KB & Core (4 Stazioni)</div>
-            <div id="finisher-card-sub" class="text-[10px] text-slate-400">Modalità Circuito o EMOM guidata</div>
-          </div>
-          <button
-            type="button"
-            onclick="openFinisherModal()"
-            class="px-3.5 py-2.5 rounded-xl bg-[#f97316] text-[#0d1117] text-xs font-black shrink-0 active:scale-95"
-          >
-            Apri
-          </button>
-        </div>
-
-        <!-- Lista Esercizi / Pannello Test S5 -->
-        <div id="exercises-container" class="space-y-3"></div>
-        <div id="week5-container" class="hidden space-y-2.5"></div>
-      </section>
-
-      <!-- ==================== TAB 2: KB LAB ==================== -->
-      <section id="tab-kblab" class="hidden space-y-3 fade-in">
-        <div class="card rounded-2xl p-3.5 space-y-2 border border-[#f97316]/30">
-          <div class="flex items-center justify-between">
-            <div>
-              <div class="text-[10px] font-extrabold uppercase text-[#f97316]">Laboratorio Kettlebell</div>
-              <h2 class="text-base font-black text-white">KB Lab · Routine Rapide</h2>
-            </div>
-            <span id="kb-selected-count" class="px-2.5 py-1 rounded-lg bg-[#a3e635]/20 text-[#a3e635] text-xs font-black">0 sel.</span>
-          </div>
-          <p class="text-[11px] text-slate-300 leading-snug">
-            Seleziona gli esercizi Kettlebell, scegli formato/round e avvia il timer o invia direttamente il mini-allenamento nella scheda del giorno.
-          </p>
-        </div>
-
-        <!-- Form nuovo esercizio KB -->
-        <div class="card rounded-2xl p-3.5 space-y-2">
-          <div class="text-xs font-black text-[#a3e635]">＋ Nuovo Esercizio Kettlebell</div>
-          <input id="kb-add-name" type="text" placeholder="Nome esercizio (es. Double KB Clean)" class="w-full card-2 rounded-xl px-3 py-2.5 text-xs font-bold text-white" />
-          <div class="grid grid-cols-2 gap-2">
-            <select id="kb-add-cat" class="card-2 rounded-xl px-2.5 py-2.5 text-xs font-bold text-white">
-              <option value="Balistici">Balistici</option>
-              <option value="Forza / Grind">Forza / Grind</option>
-              <option value="Core / Anti-Rotazione">Core / Anti-Rotazione</option>
-              <option value="Carry / Mobilità">Carry / Mobilità</option>
-            </select>
-            <input id="kb-add-target" type="text" placeholder="es. 12 rep / lato" class="card-2 rounded-xl px-2.5 py-2.5 text-xs font-bold text-[#a3e635]" />
-          </div>
-          <input id="kb-add-cue" type="text" placeholder="Focus tecnico..." class="w-full card-2 rounded-xl px-3 py-2 text-xs text-slate-200" />
-          <button type="button" onclick="addKbExercise()" class="w-full py-2.5 rounded-xl bg-[#21262d] border border-[#a3e635]/40 text-xs font-black text-[#a3e635] active:scale-95">
-            Aggiungi a KB Lab
-          </button>
-        </div>
-
-        <!-- Builder mini-allenamento KB -->
-        <div class="card rounded-2xl p-3.5 space-y-2.5 border border-[#a3e635]/25">
-          <div class="flex items-center justify-between">
-            <h3 class="text-xs font-black text-white">⚡ Mini-Allenamento KB</h3>
-            <button type="button" onclick="clearKbSelection()" class="text-[11px] font-bold text-slate-400">Svuota</button>
-          </div>
-          <div class="grid grid-cols-3 gap-2">
-            <div>
-              <label class="block text-[10px] text-slate-400 font-bold mb-1">Formato</label>
-              <select id="kb-mode" class="w-full card-2 rounded-xl px-2 py-2 text-xs font-bold text-white">
-                <option value="Circuito">Circuito</option>
-                <option value="EMOM">EMOM</option>
-                <option value="Serie">Serie</option>
-              </select>
-            </div>
-            <div>
-              <label class="block text-[10px] text-slate-400 font-bold mb-1">Round</label>
-              <input id="kb-rounds" type="number" min="1" max="20" value="4" class="w-full card-2 rounded-xl px-2 py-2 text-xs font-black text-[#a3e635]" />
-            </div>
-            <div>
-              <label class="block text-[10px] text-slate-400 font-bold mb-1">Rec (sec)</label>
-              <input id="kb-rest" type="number" min="15" max="300" value="60" class="w-full card-2 rounded-xl px-2 py-2 text-xs font-black text-[#f97316]" />
-            </div>
-          </div>
-          <div id="kb-queue" class="space-y-1.5"></div>
-          <div class="grid grid-cols-2 gap-2">
-            <button type="button" onclick="startKbTimer()" class="py-3 rounded-xl bg-[#a3e635] text-[#0d1117] text-xs font-black active:scale-95">
-              ⏱️ Avvia Timer
-            </button>
-            <button type="button" onclick="sendKbToDay()" class="py-3 rounded-xl bg-[#f97316] text-[#0d1117] text-xs font-black active:scale-95">
-              ➕ Invia a Scheda
-            </button>
-          </div>
-        </div>
-
-        <!-- Catalogo KB -->
-        <div class="card rounded-2xl p-3.5 space-y-2.5">
-          <div class="flex items-center justify-between">
-            <h3 class="text-xs font-black text-white">Libreria Esercizi KB</h3>
-            <span id="kb-total-count" class="text-[10px] font-bold text-slate-400"></span>
-          </div>
-          <div id="kb-cat-filters" class="flex flex-wrap gap-1.5"></div>
-          <div id="kb-catalog-list" class="space-y-2"></div>
-        </div>
-      </section>
-
-      <!-- ==================== TAB 3: DASH ==================== -->
-      <section id="tab-dash" class="hidden space-y-3 fade-in">
-        <div class="grid grid-cols-3 gap-2">
-          <div class="card rounded-2xl p-3 text-center">
-            <div class="text-[10px] font-bold uppercase text-slate-400">Sedute</div>
-            <div id="dash-sessions" class="text-lg font-black text-white mt-0.5">0</div>
-          </div>
-          <div class="card rounded-2xl p-3 text-center">
-            <div class="text-[10px] font-bold uppercase text-slate-400">Serie Log</div>
-            <div id="dash-sets" class="text-lg font-black text-[#a3e635] mt-0.5">0</div>
-          </div>
-          <div class="card rounded-2xl p-3 text-center">
-            <div class="text-[10px] font-bold uppercase text-slate-400">BPM Med</div>
-            <div id="dash-bpm-avg" class="text-lg font-black text-[#f97316] mt-0.5">--</div>
-          </div>
-        </div>
-
-        <!-- Calcolatore Zavorre & % 1RM -->
-        <div class="card rounded-2xl p-3.5 space-y-2.5">
-          <div class="flex items-center justify-between">
-            <div>
-              <div class="text-[10px] font-extrabold uppercase text-[#f97316]">Calcolatore Zavorre</div>
-              <h3 class="text-xs font-black text-white">% 1RM & Riscaldamento</h3>
-            </div>
-            <div class="flex gap-1">
-              <button type="button" onclick="applyCalcPreset('pull')" class="px-2 py-1 rounded-lg bg-[#21262d] text-[10px] font-black text-[#a3e635]">Traz. 1RM</button>
-              <button type="button" onclick="applyCalcPreset('dip')" class="px-2 py-1 rounded-lg bg-[#21262d] text-[10px] font-black text-[#f97316]">Dip 1RM</button>
-            </div>
-          </div>
-          <div class="grid grid-cols-2 gap-2">
-            <div>
-              <label class="block text-[10px] text-slate-400 font-bold mb-1">Peso Corporeo (kg)</label>
-              <input id="calc-bw" type="number" step="0.5" value="75" oninput="render1RMCalc()" class="w-full card-2 rounded-xl px-3 py-2 text-sm font-black text-white" />
-            </div>
-            <div>
-              <label class="block text-[10px] text-slate-400 font-bold mb-1">Zavorra 1RM (+kg)</label>
-              <input id="calc-1rm" type="number" step="0.5" value="35" oninput="render1RMCalc()" class="w-full card-2 rounded-xl px-3 py-2 text-sm font-black text-[#a3e635]" />
-            </div>
-          </div>
-          <div id="calc-table" class="space-y-1.5"></div>
-        </div>
-
-        <!-- Grafico SVG Volume & BPM -->
-        <div class="card rounded-2xl p-3.5 space-y-2.5">
-          <h3 class="text-xs font-black text-white">📊 Volume Serie per Giorno (Mesociclo Attivo)</h3>
-          <div id="dash-volume-svg" class="card-2 rounded-xl p-2.5"></div>
-          <h3 class="text-xs font-black text-white pt-1">❤️ BPM Recenti (Amazfit Balance 2)</h3>
-          <div id="dash-bpm-svg" class="card-2 rounded-xl p-2.5"></div>
-        </div>
-
-        <!-- Parametri & Massimali attivi -->
-        <div class="card rounded-2xl p-3.5 space-y-2">
-          <div class="flex items-center justify-between">
-            <h3 class="text-xs font-black text-white">🎯 Parametri & Massimali</h3>
-            <span id="dash-params-label" class="text-[10px] font-bold text-[#a3e635]">M3</span>
-          </div>
-          <div id="dash-params-list" class="space-y-1.5"></div>
-        </div>
-      </section>
-
-      <!-- ==================== TAB 4: STORICO ==================== -->
-      <section id="tab-history" class="hidden space-y-3 fade-in">
-        <div class="flex items-center justify-between gap-2">
-          <div>
-            <h2 class="text-base font-black text-white">Storico Allenamenti</h2>
-            <p class="text-[11px] text-slate-400">Sessioni salvate con volume e BPM</p>
-          </div>
-          <select id="history-filter" onchange="renderHistory()" class="card rounded-xl px-2.5 py-2 text-xs font-bold text-[#a3e635]">
-            <option value="ALL">Tutti</option>
-            <option value="M3">Solo M3</option>
-            <option value="M2">Solo M2</option>
-            <option value="M1">Solo M1</option>
-          </select>
-        </div>
-        <div id="history-list" class="space-y-2.5"></div>
-      </section>
-
-    </main>
-
-    <!-- BARRA INFERIORE FISSA: TIMER RECUPERO + NAV 4 TAB -->
-    <div class="fixed bottom-0 left-0 right-0 z-40 bg-[#0d1117]/95 backdrop-blur-lg border-t border-white/10">
-      <div class="w-full max-w-md mx-auto px-3 pt-2 pb-2.5 space-y-2">
-
-        <!-- Timer di recupero compatto -->
-        <div class="card rounded-2xl p-2 flex items-center gap-2.5 border border-[#a3e635]/25">
-          <div class="min-w-[78px] text-center bg-[#0d1117] rounded-xl py-1.5 px-2 border border-white/10">
-            <div id="rest-clock" class="text-xl font-black text-[#a3e635] tabular-nums leading-none">02:30</div>
-            <div class="text-[8px] font-extrabold uppercase text-slate-400 mt-0.5">RECUPERO</div>
-          </div>
-          <div class="flex-1 min-w-0 space-y-1.5">
-            <div class="grid grid-cols-4 gap-1">
-              <button type="button" onclick="setRestPreset(60)" class="py-1 rounded-lg bg-[#21262d] text-[10px] font-extrabold text-slate-200">1'</button>
-              <button type="button" onclick="setRestPreset(90)" class="py-1 rounded-lg bg-[#21262d] text-[10px] font-extrabold text-slate-200">1'30"</button>
-              <button type="button" onclick="setRestPreset(120)" class="py-1 rounded-lg bg-[#21262d] text-[10px] font-extrabold text-slate-200">2'</button>
-              <button type="button" onclick="setRestPreset(150)" class="py-1 rounded-lg bg-[#21262d] text-[10px] font-extrabold text-[#a3e635]">2'30"</button>
-            </div>
-            <div class="flex items-center gap-1">
-              <button type="button" id="rest-toggle-btn" onclick="toggleRestTimer()" class="flex-1 py-1.5 rounded-lg bg-[#a3e635] text-[#0d1117] text-[11px] font-black">Start</button>
-              <button type="button" onclick="resetRestTimer()" class="px-2 py-1.5 rounded-lg bg-[#21262d] text-[11px] font-extrabold text-slate-200">Reset</button>
-              <button type="button" id="voice-btn" onclick="toggleVoice()" class="px-2 py-1.5 rounded-lg bg-[#21262d] text-[11px] font-extrabold text-[#a3e635]" title="Coach Vocale">🗣️</button>
-            </div>
-            <div class="flex items-center gap-1">
-              <input id="rest-bpm-input" type="number" min="40" max="220" placeholder="❤️ BPM fine rec." class="flex-1 bg-[#0d1117] border border-white/10 rounded-lg px-2 py-1 text-[10px] font-bold text-white" />
-              <button type="button" onclick="logRecoveryBpm()" class="px-2 py-1 rounded-lg bg-[#f97316]/20 text-[#f97316] text-[10px] font-black">+BPM</button>
-            </div>
-          </div>
-        </div>
-
-        <!-- Navigazione 4 tab -->
-        <nav class="grid grid-cols-4 gap-1.5">
-          <button type="button" id="nav-workout" onclick="switchTab('workout')" class="py-2.5 rounded-xl bg-[#a3e635] text-[#0d1117] text-[11px] font-black">💪 Scheda</button>
-          <button type="button" id="nav-kblab" onclick="switchTab('kblab')" class="py-2.5 rounded-xl bg-[#161b22] text-slate-300 border border-white/10 text-[11px] font-extrabold">🏋️ KB Lab</button>
-          <button type="button" id="nav-dash" onclick="switchTab('dash')" class="py-2.5 rounded-xl bg-[#161b22] text-slate-300 border border-white/10 text-[11px] font-extrabold">📊 Dash</button>
-          <button type="button" id="nav-history" onclick="switchTab('history')" class="py-2.5 rounded-xl bg-[#161b22] text-slate-300 border border-white/10 text-[11px] font-extrabold">🕒 Storico</button>
-        </nav>
+  <section class="card-box">
+    <div class="row-between">
+      <div>
+        <div class="subtitle">TIMER SESSIONE</div>
+        <div class="timer" id="sessionTimer">00:00:00</div>
+      </div>
+      <div class="actions">
+        <button type="button" class="primary" id="toggleTimerBtn">▶ Avvia</button>
+        <button type="button" id="resetTimerBtn">↺</button>
       </div>
     </div>
+    <input type="search" class="search" id="searchInput" placeholder="Cerca esercizio o distretto..." />
+    <div class="chips" id="groupChips"></div>
+  </section>
 
-    <!-- ==================== MODALE: MESOCICLI (M3 / M2 / M1) ==================== -->
-    <div id="modal-meso" class="fixed inset-0 z-50 bg-black/85 hidden items-center justify-center p-4">
-      <div class="card w-full max-w-md rounded-2xl p-4 space-y-3 max-h-[90vh] overflow-y-auto">
-        <div class="flex items-center justify-between">
-          <div>
-            <div class="text-[10px] font-extrabold uppercase text-[#a3e635]">Archivio & Switcher</div>
-            <h3 class="text-base font-black text-white">Gestione Mesocicli</h3>
-          </div>
-          <button type="button" onclick="closeModal('modal-meso')" class="w-9 h-9 rounded-xl bg-[#21262d] text-slate-200 font-bold">✕</button>
-        </div>
+  <main class="list" id="kbList"></main>
 
-        <div id="meso-list" class="space-y-2"></div>
-
-        <div class="card-2 rounded-xl p-3 space-y-2">
-          <div class="text-[11px] font-extrabold text-[#f97316]">Clona mesociclo attivo come nuovo:</div>
-          <div class="flex gap-2">
-            <input id="clone-meso-name" type="text" placeholder="Es. Mesociclo 4" class="flex-1 bg-[#161b22] border border-white/10 rounded-xl px-3 py-2 text-xs font-bold text-white" />
-            <button type="button" onclick="cloneActiveMeso()" class="px-3 py-2 rounded-xl bg-[#a3e635] text-[#0d1117] text-xs font-black">+ Clona</button>
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <!-- ==================== MODALE: .PROG (EXPORT / IMPORT) ==================== -->
-    <div id="modal-prog" class="fixed inset-0 z-50 bg-black/85 hidden items-center justify-center p-4">
-      <div class="card w-full max-w-md rounded-2xl p-4 space-y-3">
-        <div class="flex items-center justify-between">
-          <div>
-            <div class="text-[10px] font-extrabold uppercase text-[#f97316]">Backup & Trasferimento</div>
-            <h3 class="text-base font-black text-white">File .prog / JSON</h3>
-          </div>
-          <button type="button" onclick="closeModal('modal-prog')" class="w-9 h-9 rounded-xl bg-[#21262d] text-slate-200 font-bold">✕</button>
-        </div>
-        <p class="text-xs text-slate-300 leading-relaxed">
-          Esporta tutti i mesocicli (M3, M2, M1), log serie, BPM, storico e KB Lab in un file <strong>.prog</strong>, oppure reimporta un backup esistente.
-        </p>
-        <div class="grid grid-cols-2 gap-2">
-          <button type="button" onclick="exportProg()" class="py-3 rounded-xl bg-[#a3e635] text-[#0d1117] text-xs font-black">📤 Esporta .prog</button>
-          <button type="button" onclick="triggerImport()" class="py-3 rounded-xl bg-[#f97316] text-[#0d1117] text-xs font-black">📥 Importa .prog</button>
-        </div>
-        <input id="prog-input" type="file" accept=".prog,.json,.txt" class="hidden" onchange="handleImportProg(event)" />
-        <button type="button" onclick="resetDefaultDataConfirm()" class="w-full py-2.5 rounded-xl bg-[#21262d] border border-white/10 text-xs font-bold text-slate-300">
-          ↺ Ripristina M3, M2 e M1 originali
-        </button>
-      </div>
-    </div>
-
-    <!-- ==================== MODALE: DEMO TECNICA (3 FASI + 0.5x/1.0x) ==================== -->
-    <div id="modal-demo" class="fixed inset-0 z-50 bg-black/85 hidden items-center justify-center p-4">
-      <div class="card w-full max-w-md rounded-2xl p-4 space-y-3 max-h-[90vh] overflow-y-auto">
-        <div class="flex items-start justify-between gap-2">
-          <div>
-            <div class="text-[10px] font-extrabold uppercase text-[#f97316]">Demo Tecnica Biomeccanica</div>
-            <h3 id="demo-title" class="text-base font-black text-white">Esercizio</h3>
-          </div>
-          <button type="button" onclick="closeModal('modal-demo')" class="w-9 h-9 rounded-xl bg-[#21262d] text-slate-200 font-bold">✕</button>
-        </div>
-        <div id="demo-stage" class="card-2 rounded-2xl p-3 flex items-center justify-center min-h-[150px]"></div>
-        <div class="grid grid-cols-3 gap-1.5">
-          <button type="button" id="demo-btn-1x" onclick="setDemoSpeed('1x')" class="py-2 rounded-xl bg-[#a3e635] text-[#0d1117] text-xs font-black">1.0x</button>
-          <button type="button" id="demo-btn-05x" onclick="setDemoSpeed('05x')" class="py-2 rounded-xl bg-[#21262d] text-slate-200 text-xs font-extrabold">0.5x Tecnica</button>
-          <button type="button" id="demo-btn-pause" onclick="toggleDemoPause()" class="py-2 rounded-xl bg-[#21262d] text-slate-200 text-xs font-extrabold">⏸ Pausa</button>
-        </div>
-        <div id="demo-phases" class="space-y-1.5 text-xs"></div>
-      </div>
-    </div>
-
-    <!-- ==================== MODALE: FINISHER KB GUIDATO ==================== -->
-    <div id="modal-finisher" class="fixed inset-0 z-50 bg-black/85 hidden items-center justify-center p-4">
-      <div class="card w-full max-w-md rounded-2xl p-4 space-y-3 max-h-[90vh] overflow-y-auto">
-        <div class="flex items-center justify-between">
-          <div>
-            <div class="text-[10px] font-extrabold uppercase text-[#f97316]">Circuito / EMOM</div>
-            <h3 id="finisher-modal-title" class="text-base font-black text-white">Finisher Kettlebell & Core</h3>
-          </div>
-          <button type="button" onclick="closeModal('modal-finisher')" class="w-9 h-9 rounded-xl bg-[#21262d] text-slate-200 font-bold">✕</button>
-        </div>
-        <div class="flex gap-2">
-          <button type="button" id="fin-mode-circuit" onclick="setFinisherMode('Circuito')" class="flex-1 py-2 rounded-xl bg-[#a3e635] text-[#0d1117] text-xs font-black">Circuito</button>
-          <button type="button" id="fin-mode-emom" onclick="setFinisherMode('EMOM')" class="flex-1 py-2 rounded-xl bg-[#21262d] text-slate-200 text-xs font-extrabold">EMOM</button>
-        </div>
-        <div class="card-2 rounded-xl p-3 flex items-center justify-between">
-          <span class="text-xs font-bold text-slate-200">Round completati</span>
-          <div class="flex items-center gap-2">
-            <button type="button" onclick="stepFinisherRound(-1)" class="w-8 h-8 rounded-lg bg-[#21262d] text-white font-black">-</button>
-            <span id="fin-round-count" class="text-base font-black text-[#a3e635] w-6 text-center">0</span>
-            <button type="button" onclick="stepFinisherRound(1)" class="w-8 h-8 rounded-lg bg-[#a3e635] text-[#0d1117] font-black">+</button>
-          </div>
-        </div>
-        <div id="finisher-stations" class="space-y-2"></div>
-        <button type="button" onclick="startFinisherRest()" class="w-full py-3 rounded-xl bg-[#f97316] text-[#0d1117] text-xs font-black">⏱️ Avvia Recupero Round (90")</button>
-      </div>
-    </div>
-
-    <!-- ==================== MODALE: SALVA SESSIONE & RIEPILOGO ==================== -->
-    <div id="modal-save" class="fixed inset-0 z-50 bg-black/85 hidden items-center justify-center p-4">
-      <div class="card w-full max-w-md rounded-2xl p-4 space-y-3">
-        <div class="flex items-center justify-between">
-          <h3 class="text-base font-black text-white">Riepilogo & Salva Sessione</h3>
-          <button type="button" onclick="closeModal('modal-save')" class="w-9 h-9 rounded-xl bg-[#21262d] text-slate-200 font-bold">✕</button>
-        </div>
-        <div id="save-summary-box" class="grid grid-cols-2 gap-2 text-center"></div>
-        <input id="save-notes" type="text" placeholder="Note della seduta (sensazioni, buffer, BPM)..." class="w-full card-2 rounded-xl px-3 py-2.5 text-xs text-white" />
-        <button type="button" onclick="confirmSaveSession()" class="w-full py-3.5 rounded-xl bg-[#a3e635] text-[#0d1117] text-xs font-black">
-          ✓ Conferma e Salva in Storico
-        </button>
-      </div>
-    </div>
-
-    <!-- TOAST -->
-    <div id="toast" class="fixed top-16 left-1/2 -translate-x-1/2 z-50 hidden px-4 py-2 rounded-xl bg-[#21262d] border border-[#a3e635]/40 text-xs font-extrabold text-white shadow-xl"></div>
-
-  </div>
+  <footer class="bottom-bar">
+    <span class="subtitle" id="totalCatalog">Libreria KB</span>
+    <button type="button" id="clearSelectedBtn">Svuota selezione</button>
+  </footer>
 
   <script>
-    (function () {
-      'use strict';
+    const STORAGE_KEY = "redariosuperfit_kb_selected_v1";
+    const KB_LIBRARY = [
+      // Glutei, Femorali e Bassa Schiena
+      { id: "kb-glute-bridge", name: "Glute bridge a terra (bilaterale, unilaterale, marciato)", group: "Glutei, Femorali e Bassa Schiena", reps: "12-15 rep" },
+      { id: "kb-hip-thrust", name: "Hip thrust con appoggio su panca o box", group: "Glutei, Femorali e Bassa Schiena", reps: "10-15 rep" },
+      { id: "kb-pull-through", name: "Pull-through con kettlebell", group: "Glutei, Femorali e Bassa Schiena", reps: "12-15 rep" },
+      { id: "kb-deadlift-center", name: "Stacco da terra con kettlebell centrale", group: "Glutei, Femorali e Bassa Schiena", reps: "8-12 rep" },
+      { id: "kb-sumo-deadlift", name: "Sumo deadlift", group: "Glutei, Femorali e Bassa Schiena", reps: "8-12 rep" },
+      { id: "kb-double-deadlift", name: "Stacco da terra con due kettlebell (stile valigia o tra le gambe)", group: "Glutei, Femorali e Bassa Schiena", reps: "6-10 rep" },
+      { id: "kb-rdl", name: "Stacco rumeno (RDL) a due gambe", group: "Glutei, Femorali e Bassa Schiena", reps: "8-12 rep" },
+      { id: "kb-good-morning", name: "Good morning con kettlebell al petto o dietro la nuca", group: "Glutei, Femorali e Bassa Schiena", reps: "10-12 rep" },
+      { id: "kb-swing-2h", name: "Swing a due mani", group: "Glutei, Femorali e Bassa Schiena", reps: "15-20 rep" },
+      { id: "kb-swing-band", name: "Swing con elastico o catene", group: "Glutei, Femorali e Bassa Schiena", reps: "12-15 rep" },
+      { id: "kb-swing-1h", name: "Swing a un braccio", group: "Glutei, Femorali e Bassa Schiena", reps: "12-15 rep / lato" },
+      { id: "kb-rdl-1l", name: "Stacco rumeno (RDL) a una gamba", group: "Glutei, Femorali e Bassa Schiena", reps: "8-12 rep / lato" },
+      { id: "kb-swing-hth", name: "Swing alternato (hand-to-hand)", group: "Glutei, Femorali e Bassa Schiena", reps: "16-24 rep" },
+      { id: "kb-double-swing", name: "Double swing (tra le gambe o stile skier)", group: "Glutei, Femorali e Bassa Schiena", reps: "10-15 rep" },
+      // Quadricipiti e Gambe
+      { id: "kb-box-squat", name: "Box squat con kettlebell", group: "Quadricipiti e Gambe", reps: "8-12 rep" },
+      { id: "kb-goblet-squat", name: "Goblet squat", group: "Quadricipiti e Gambe", reps: "10-12 rep" },
+      { id: "kb-pause-squat", name: "Squat con pausa in basso (pause squat)", group: "Quadricipiti e Gambe", reps: "6-10 rep" },
+      { id: "kb-split-squat", name: "Split squat statico", group: "Quadricipiti e Gambe", reps: "8-12 rep / lato" },
+      { id: "kb-reverse-lunge", name: "Affondo posteriore (reverse lunge)", group: "Quadricipiti e Gambe", reps: "8-12 rep / lato" },
+      { id: "kb-front-lunge", name: "Affondo frontale (avanti)", group: "Quadricipiti e Gambe", reps: "8-12 rep / lato" },
+      { id: "kb-step-up", name: "Step-up frontale, laterale o in rack", group: "Quadricipiti e Gambe", reps: "8-12 rep / lato" },
+      { id: "kb-walking-lunge", name: "Affondo camminato (walking lunge)", group: "Quadricipiti e Gambe", reps: "16-20 passi" },
+      { id: "kb-lateral-lunge", name: "Affondo laterale (lateral lunge)", group: "Quadricipiti e Gambe", reps: "8-12 rep / lato" },
+      { id: "kb-front-squat-1kb", name: "Front squat a un kettlebell in rack", group: "Quadricipiti e Gambe", reps: "8-12 rep / lato" },
+      { id: "kb-bss", name: "Bulgarian split squat (piede posteriore rialzato)", group: "Quadricipiti e Gambe", reps: "8-12 rep / lato" },
+      { id: "kb-cossack-squat", name: "Cossack squat", group: "Quadricipiti e Gambe", reps: "6-10 rep / lato" },
+      { id: "kb-double-front-squat", name: "Double front squat in rack", group: "Quadricipiti e Gambe", reps: "6-10 rep" },
+      { id: "kb-sissy-squat", name: "Sissy squat o squat con talloni rialzati", group: "Quadricipiti e Gambe", reps: "10-15 rep" },
+      { id: "kb-ohs", name: "Overhead squat a un braccio o due braccia", group: "Quadricipiti e Gambe", reps: "6-10 rep" },
+      { id: "kb-pistol-squat", name: "Pistol squat (con o senza contrappeso anteriore)", group: "Quadricipiti e Gambe", reps: "5-8 rep / lato" },
+      // Spalle e Deltoidi
+      { id: "kb-halo", name: "Kettlebell halo", group: "Spalle e Deltoidi", reps: "6-10 / lato" },
+      { id: "kb-front-raise", name: "Alzate frontali", group: "Spalle e Deltoidi", reps: "12-15 rep" },
+      { id: "kb-lateral-raise", name: "Alzate laterali", group: "Spalle e Deltoidi", reps: "12-20 rep" },
+      { id: "kb-rear-delt-fly", name: "Alzate posteriori (rear delt fly) da piegato o in appoggio", group: "Spalle e Deltoidi", reps: "12-20 rep" },
+      { id: "kb-upright-row", name: "Tirata al mento (upright row)", group: "Spalle e Deltoidi", reps: "10-15 rep" },
+      { id: "kb-arnold-press", name: "Arnold press", group: "Spalle e Deltoidi", reps: "8-12 rep / lato" },
+      { id: "kb-strict-press-1h", name: "Strict military press a un braccio", group: "Spalle e Deltoidi", reps: "6-10 rep / lato" },
+      { id: "kb-seesaw-press", name: "Seesaw press (press alternato con due kettlebell)", group: "Spalle e Deltoidi", reps: "8-12 rep / lato" },
+      { id: "kb-z-press", name: "Z-press (seduto a terra con gambe distese)", group: "Spalle e Deltoidi", reps: "6-10 rep" },
+      { id: "kb-double-press", name: "Double strict military press", group: "Spalle e Deltoidi", reps: "5-8 rep" },
+      { id: "kb-push-press", name: "Push press a un braccio o due braccia", group: "Spalle e Deltoidi", reps: "6-10 rep" },
+      { id: "kb-jerk", name: "Jerk (slancio) a un braccio o due braccia", group: "Spalle e Deltoidi", reps: "6-10 rep" },
+      { id: "kb-bu-press", name: "Bottom-up press", group: "Spalle e Deltoidi", reps: "5-8 rep / lato" },
+      { id: "kb-long-cycle", name: "Long cycle (clean + jerk ripetuto)", group: "Spalle e Deltoidi", reps: "5-10 rep" },
+      { id: "kb-bu-clean-press", name: "Bottom-up clean and press", group: "Spalle e Deltoidi", reps: "5-8 rep / lato" },
+      // Schiena e Dorsali
+      { id: "kb-shrugs", name: "Shrugs (scrollate) per il trapezio", group: "Schiena e Dorsali", reps: "12-15 rep" },
+      { id: "kb-row-1h", name: "Rematore a busto flesso (bent-over row) a un braccio", group: "Schiena e Dorsali", reps: "8-12 rep / lato" },
+      { id: "kb-kneeling-row", name: "Row da posizione in ginocchio (half-kneeling o tall-kneeling row)", group: "Schiena e Dorsali", reps: "8-12 rep / lato" },
+      { id: "kb-seal-row", name: "Seal row o chest-supported row su panca inclinata", group: "Schiena e Dorsali", reps: "10-15 rep" },
+      { id: "kb-pullover", name: "Pullover a terra o su panca", group: "Schiena e Dorsali", reps: "10-15 rep" },
+      { id: "kb-double-row", name: "Rematore a busto flesso con due kettlebell", group: "Schiena e Dorsali", reps: "8-12 rep" },
+      { id: "kb-gorilla-row", name: "Gorilla row (rematore alternato da posizione bassa)", group: "Schiena e Dorsali", reps: "8-12 rep / lato" },
+      { id: "kb-high-pull", name: "High pull (tirata alta esplosiva)", group: "Schiena e Dorsali", reps: "8-12 rep / lato" },
+      { id: "kb-renegade-row", name: "Renegade row (da plank alto o sulle nocche)", group: "Schiena e Dorsali", reps: "6-10 rep / lato" },
+      // Petto
+      { id: "kb-floor-press-1h", name: "Floor press a un braccio", group: "Petto", reps: "8-12 rep / lato" },
+      { id: "kb-double-floor-press", name: "Double floor press", group: "Petto", reps: "8-12 rep" },
+      { id: "kb-floor-flyes", name: "Croci a terra (floor flyes) o su panca", group: "Petto", reps: "10-15 rep" },
+      { id: "kb-squeeze-press", name: "Crush press / squeeze press (kettlebell stretto tra i palmi)", group: "Petto", reps: "10-15 rep" },
+      { id: "kb-bench-press", name: "Panca piana con uno o due kettlebell", group: "Petto", reps: "8-12 rep" },
+      { id: "kb-incline-press", name: "Panca inclinata con uno o due kettlebell", group: "Petto", reps: "8-12 rep" },
+      { id: "kb-chest-pullover", name: "Pullover pettorale con ampio arco di movimento", group: "Petto", reps: "10-15 rep" },
+      { id: "kb-pushup", name: "Piegamenti sulle maniglie dei kettlebell (kettlebell push-up)", group: "Petto", reps: "10-20 rep" },
+      { id: "kb-deficit-pushup", name: "Piegamenti in deficit con mani su due kettlebell", group: "Petto", reps: "8-15 rep" },
+      // Braccia e Presa
+      { id: "kb-wrist-roller", name: "Wrist roller o rotazioni/flesse-estensioni del polso con kettlebell leggero", group: "Braccia e Presa", reps: "12-20 rep" },
+      { id: "kb-kickback", name: "Kickback per i tricipiti", group: "Braccia e Presa", reps: "12-15 rep / lato" },
+      { id: "kb-curl", name: "Curl per bicipiti a un braccio o due braccia", group: "Braccia e Presa", reps: "10-15 rep" },
+      { id: "kb-hammer-curl", name: "Hammer curl (presa neutra)", group: "Braccia e Presa", reps: "10-15 rep" },
+      { id: "kb-zottman-curl", name: "Zottman-style rotation curl (rotazione dell'avambraccio)", group: "Braccia e Presa", reps: "10-12 rep" },
+      { id: "kb-crush-curl", name: "Crush curl / horn curl (impugnando la campana o i corni)", group: "Braccia e Presa", reps: "10-15 rep" },
+      { id: "kb-skullcrusher", name: "Skullcrusher (estensioni tricipiti da sdraiato a terra o panca)", group: "Braccia e Presa", reps: "10-15 rep" },
+      { id: "kb-oh-tricep-ext", name: "Estensione tricipiti sopra la testa (a una o due mani, in piedi o seduto)", group: "Braccia e Presa", reps: "10-15 rep" },
+      { id: "kb-close-pushup", name: "Piegamenti a presa stretta su singolo kettlebell", group: "Braccia e Presa", reps: "8-15 rep" },
+      { id: "kb-bu-carry-hold", name: "Bottom-up carry e bottom-up hold per avambracci e presa", group: "Braccia e Presa", reps: "20-40 s / lato" },
+      // Core, Addome e Full-Body
+      { id: "kb-side-bend", name: "Side bend (flessione laterale del busto)", group: "Core, Addome e Full-Body", reps: "10-15 rep / lato" },
+      { id: "kb-situp-crunch", name: "Sit-up o crunch con kettlebell al petto o in alto", group: "Core, Addome e Full-Body", reps: "12-20 rep" },
+      { id: "kb-russian-twist", name: "Russian twist", group: "Core, Addome e Full-Body", reps: "16-24 rep" },
+      { id: "kb-hollow-body", name: "Hollow body hold o press con kettlebell", group: "Core, Addome e Full-Body", reps: "20-40 s" },
+      { id: "kb-farmers-walk", name: "Farmer's walk (camminata con due kettlebell ai fianchi)", group: "Core, Addome e Full-Body", reps: "30-60 m" },
+      { id: "kb-plank-pull-through", name: "Plank pull-through (trascinamento sotto il busto in plank)", group: "Core, Addome e Full-Body", reps: "10-16 rep" },
+      { id: "kb-suitcase-carry", name: "Suitcase carry (camminata unilaterale)", group: "Core, Addome e Full-Body", reps: "30-50 m / lato" },
+      { id: "kb-figure-8", name: "Figure 8 (passaggio a otto tra le gambe)", group: "Core, Addome e Full-Body", reps: "12-20 rep" },
+      { id: "kb-around-world", name: "Around the world (passaggio circolare attorno al busto/fianchi)", group: "Core, Addome e Full-Body", reps: "10-15 / senso" },
+      { id: "kb-rack-carry", name: "Rack carry (camminata con uno o due kettlebell in rack)", group: "Core, Addome e Full-Body", reps: "30-50 m" },
+      { id: "kb-overhead-walk", name: "Overhead walk / waiter's walk (camminata con kettlebell sopra la testa)", group: "Core, Addome e Full-Body", reps: "20-40 m / lato" },
+      { id: "kb-clean", name: "Kettlebell clean (a un braccio o due braccia)", group: "Core, Addome e Full-Body", reps: "8-12 rep" },
+      { id: "kb-half-getup", name: "Half get-up", group: "Core, Addome e Full-Body", reps: "3-5 rep / lato" },
+      { id: "kb-windmill", name: "Windmill (a braccio teso in alto o con kettlebell a terra)", group: "Core, Addome e Full-Body", reps: "4-6 rep / lato" },
+      { id: "kb-snatch", name: "Kettlebell snatch (a un braccio o due braccia)", group: "Core, Addome e Full-Body", reps: "8-12 rep / lato" },
+      { id: "kb-tgu", name: "Turkish get-up (TGU)", group: "Core, Addome e Full-Body", reps: "1-3 rep / lato" },
+      { id: "kb-bent-press", name: "Bent press", group: "Core, Addome e Full-Body", reps: "1-3 rep / lato" }
+    ];
 
-      var STORAGE_KEY = 'redariosuperfit_pwa_v3_clean';
+    const GROUPS = ["Tutti", ...new Set(KB_LIBRARY.map((e) => e.group))];
+    let activeGroup = "Tutti";
+    let searchQuery = "";
+    let selected = new Set(JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]"));
 
-      function clone(obj) {
-        return JSON.parse(JSON.stringify(obj));
-      }
+    let elapsedSec = 0;
+    let timerId = null;
 
-      function esc(str) {
-        return String(str == null ? '' : str)
-          .replace(/&/g, '&amp;')
-          .replace(/</g, '&lt;')
-          .replace(/>/g, '&gt;')
-          .replace(/"/g, '&quot;')
-          .replace(/'/g, '&#39;');
-      }
+    function saveSelected() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify([...selected]));
+      document.getElementById("selectedCount").textContent = `${selected.size} esercizi in sessione`;
+    }
 
-      function numFrom(str) {
-        var m = String(str || '').replace(',', '.').match(/-?\d+(\.\d+)?/);
-        return m ? parseFloat(m[0]) : 0;
-      }
+    function renderChips() {
+      const box = document.getElementById("groupChips");
+      box.innerHTML = GROUPS.map(
+        (g) => `<button type="button" class="chip ${g === activeGroup ? "active" : ""}" data-group="${g}">${g}</button>`
+      ).join("");
+      box.querySelectorAll("[data-group]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          activeGroup = btn.dataset.group;
+          renderChips();
+          renderList();
+        });
+      });
+    }
 
-      function formatHMS(sec) {
-        var s = Math.max(0, Math.floor(sec));
-        var h = String(Math.floor(s / 3600)).padStart(2, '0');
-        var m = String(Math.floor((s % 3600) / 60)).padStart(2, '0');
-        var r = String(s % 60).padStart(2, '0');
-        return h + ':' + m + ':' + r;
-      }
+    function renderList() {
+      const list = document.getElementById("kbList");
+      const q = searchQuery.trim().toLowerCase();
+      const filtered = KB_LIBRARY.filter((ex) => {
+        const okGroup = activeGroup === "Tutti" || ex.group === activeGroup;
+        const okQuery = !q || ex.name.toLowerCase().includes(q) || ex.group.toLowerCase().includes(q);
+        return okGroup && okQuery;
+      });
+      list.innerHTML = filtered.map((ex) => {
+        const on = selected.has(ex.id);
+        return `
+          <button type="button" class="kb-card ${on ? "is-selected" : ""}" data-id="${ex.id}">
+            <div class="kb-top">
+              <span>${on ? "✓" : "+"} ${ex.name}</span>
+              <span class="kb-reps">${ex.reps}</span>
+            </div>
+            <div class="kb-group">${ex.group}</div>
+          </button>
+        `;
+      }).join("");
+      list.querySelectorAll("[data-id]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const id = btn.dataset.id;
+          if (selected.has(id)) selected.delete(id); else selected.add(id);
+          saveSelected();
+          renderList();
+        });
+      });
+    }
 
-      function formatMS(sec) {
-        var s = Math.max(0, Math.floor(sec));
-        var m = String(Math.floor(s / 60)).padStart(2, '0');
-        var r = String(s % 60).padStart(2, '0');
-        return m + ':' + r;
-      }
+    function formatTime(s) {
+      const h = String(Math.floor(s / 3600)).padStart(2, "0");
+      const m = String(Math.floor((s % 3600) / 60)).padStart(2, "0");
+      const sec = String(s % 60).padStart(2, "0");
+      return `${h}:${m}:${sec}`;
+    }
 
-      function formatRestShort(sec) {
-        if (sec % 60 === 0) return (sec / 60) + "'";
-        var m = Math.floor(sec / 60);
-        var r = sec % 60;
-        return m > 0 ? (m + "'" + r + '"') : (r + '"');
-      }
-
-      var FINISHER_M3 = [
-        { name: 'Kettlebell Swing', target: '12–15 rep', cue: 'Esplosività d’anca (hip hinge), schiena neutra e glutei contratti al top.' },
-        { name: 'Goblet Squat con Kettlebell', target: '10 rep', cue: 'Gomiti interni alle ginocchia in buca, busto verticale e risalita controllata.' },
-        { name: 'Kettlebell Clean & Press / Push Press', target: '6–8 rep / lato', cue: 'Rack stabile e spinta verticale pulita senza compensi lombari.' },
-        { name: 'Plank con KB o Hollow Body', target: '30"', cue: 'Retroversione del bacino e massima compattezza addominale.' }
-      ];
-
-      var FINISHER_M2 = [
-        { name: 'Russian Kettlebell Swing', target: '15–20 rep', cue: 'Hip hinge esplosivo, schiena neutra.' },
-        { name: 'Goblet Squat con KB', target: '10–12 rep', cue: 'Busto eretto, profondità controllata.' },
-        { name: 'Push-ups (Piegamenti)', target: 'Max rep pulite', cue: 'Corpo granitico in linea.' },
-        { name: 'Romanian Deadlift (KB)', target: '12–15 rep', cue: 'Allungamento femorali, carico vicino al baricentro.' },
-        { name: 'Plank Isometrico', target: '45"', cue: 'Retroversione del bacino, addome compatto.' },
-        { name: 'Around The World', target: '16–20 rep tot.', cue: 'Core immobile durante il passaggio.' },
-        { name: 'Single-Arm Shoulder Press', target: '8–12 rep / lato', cue: 'Spinta verticale pulita.' }
-      ];
-
-      var DEFAULT_KB_LIBRARY = [
-        { id: 'kb1', name: 'Russian Kettlebell Swing', cat: 'Balistici', target: '15–20 rep', cue: 'Hip hinge esplosivo e lockout d’anca.' },
-        { id: 'kb2', name: '1-Hand Kettlebell Swing', cat: 'Balistici', target: '12–15 rep / lato', cue: 'Anti-rotazione del tronco in fase esplosiva.' },
-        { id: 'kb3', name: 'Kettlebell Clean & Press', cat: 'Balistici', target: '6–8 rep / lato', cue: 'Ricezione fluida in rack e press verticale.' },
-        { id: 'kb4', name: 'Kettlebell Snatch', cat: 'Balistici', target: '10 rep / lato', cue: 'Inserimento morbido sopra la testa.' },
-        { id: 'kb5', name: 'Goblet Squat con KB', cat: 'Forza / Grind', target: '10–12 rep', cue: 'Gomiti interni, schiena dritta.' },
-        { id: 'kb6', name: 'Double KB Front Squat', cat: 'Forza / Grind', target: '8–10 rep', cue: 'Doppio rack solido e risalita controllata.' },
-        { id: 'kb7', name: 'Romanian Deadlift (KB)', cat: 'Forza / Grind', target: '12–15 rep', cue: 'Tensione continua sui femorali.' },
-        { id: 'kb8', name: 'Strict Press Unilaterale', cat: 'Forza / Grind', target: '8 rep / lato', cue: 'Zero compensi lombari.' },
-        { id: 'kb9', name: 'Turkish Get-Up (TGU)', cat: 'Core / Anti-Rotazione', target: '2–3 rep / lato', cue: 'Sguardo fisso sul carico, fasi lente.' },
-        { id: 'kb10', name: 'Plank con KB / Pull-Through', cat: 'Core / Anti-Rotazione', target: '30"–45"', cue: 'Bacino fermo e addome contratto.' },
-        { id: 'kb11', name: 'Around The World', cat: 'Core / Anti-Rotazione', target: '16–20 rep', cue: 'Transizioni fluide senza oscillazioni.' },
-        { id: 'kb12', name: 'Farmer / Suitcase Carry', cat: 'Carry / Mobilità', target: '30–40 m', cue: 'Spalle livellate e presa salda.' },
-        { id: 'kb13', name: 'Kettlebell Halo', cat: 'Carry / Mobilità', target: '8 giri / lato', cue: 'Mobilità scapolare e toracica.' }
-      ];
-
-      function buildInitialMesocycles() {
-        return [
-          {
-            id: 'm3',
-            code: 'M3',
-            name: 'Mesociclo 3: Picco, Qualità Muscle Up & Rientro Skill',
-            subtitle: '5 settimane (3 carico, Sett. 4 scarico attivo, Sett. 5 Test)',
-            weeksCount: 5,
-            finisher: FINISHER_M3,
-            params: [
-              { label: 'Trazioni Zavorrate 1RM', val: '+35 kg' },
-              { label: 'Dip Zavorrati 1RM', val: '+45 kg' },
-              { label: 'Trazioni Prone', val: '22 rep' },
-              { label: 'Dip Parallele', val: '37 rep' },
-              { label: 'HSPU al Muro', val: '14 rep' },
-              { label: 'Muscle Up', val: '2 rep' },
-              { label: 'Hollow / Plank', val: '60" / 60"' }
-            ],
-            week5Targets: [
-              { id: 'w5_mu', name: 'Muscle Up', target: '3–5 rep pulite consecutive (o 1 serie da 3+ con controllo)' },
-              { id: 'w5_pull', name: 'Trazioni Zavorrate', target: '1RM +37.5–40 kg (o 22+ trazioni libere)' },
-              { id: 'w5_dip', name: 'Dip Zavorrati', target: '1RM +47.5–50 kg (o 38+ dip liberi)' },
-              { id: 'w5_hspu', name: 'HSPU al Muro', target: '15+ rep controllate' },
-              { id: 'w5_skill', name: 'Planche Lean / Front Lever', target: '12–15" Lean puliti e 8–10" Tuck/Adv. Tuck' },
-              { id: 'w5_core', name: 'Hollow / Plank', target: '60" netti con massima compattezza' }
-            ],
-            days: {
-              A: {
-                code: 'A', short: 'Gio A', title: 'Giorno A: Muscle Up, Spinta Verticale & Controllo',
-                focus: 'Consolidare il Muscle Up a fresco con traiettoria ad arco e controllo dei polsi.',
-                exercises: [
-                  { id: 'm3a1', name: 'Muscle Up (singole/doppie a fresco)', weeks: ['4x1–2', '5x2', '5x2–3', '2x1'], rest: 150, anim: 'arc', load: 'Corpo libero' },
-                  { id: 'm3a2', name: 'HSPU al Muro (fermo 2")', weeks: ['4x5', '4x6', '5x6', '2x4'], rest: 120, anim: 'hspu', load: 'Fermo 2"' },
-                  { id: 'm3a3', name: 'Dip Parallele (ritmo pulito)', weeks: ['4x14', '4x16', '4x18', '2x10'], rest: 90, anim: 'dip', load: 'Corpo libero' },
-                  { id: 'm3a4', name: 'False Grip Hang + Transizione', weeks: ['3x(12"+2)', '3x(15"+3)', '4x(15"+3)', '2x(10"+1)'], rest: 120, anim: 'arc', load: 'False Grip' },
-                  { id: 'm3a5', name: 'Finisher KB & Core', weeks: ['3 Round', '3 Round', '4 Round', '2 Round'], rest: 90, anim: 'kb', load: '4 stazioni', isFinisher: true }
-                ]
-              },
-              B: {
-                code: 'B', short: 'Gio B', title: 'Giorno B: Densità Trazione, Spinta Orizzontale & Core',
-                focus: 'Volume pulito in trazione a buffer tecnico e controllo della linea corporea.',
-                exercises: [
-                  { id: 'm3b1', name: 'Trazioni Prone (buffer tecnico)', weeks: ['5x10', '5x12', '5x14', '3x7'], rest: 90, anim: 'arc', load: 'Buffer tecnico' },
-                  { id: 'm3b2', name: 'Piegamenti in Deficit', weeks: ['4x18', '4x20', '4x22', '2x12'], rest: 90, anim: 'dip', load: 'Parallette' },
-                  { id: 'm3b3', name: 'Body Row / Pull Up False Grip', weeks: ['4x10', '4x12', '4x14', '2x8'], rest: 60, anim: 'arc', load: 'False Grip' },
-                  { id: 'm3b4', name: 'Dragon Flag (negativa 4")', weeks: ['4x5', '4x6', '4x6', '2x3'], rest: 120, anim: 'core', load: 'Negativa 4"' },
-                  { id: 'm3b5', name: 'Finisher KB & Core', weeks: ['3 Round', '3 Round', '4 Round', '2 Round'], rest: 90, anim: 'kb', load: '4 stazioni', isFinisher: true }
-                ]
-              },
-              C: {
-                code: 'C', short: 'Gio C', title: 'Giorno C: Esplosività, Skill MU & Stabilità',
-                focus: 'High pull esplosivi, transizioni con banda minima/anelli e stabilità.',
-                exercises: [
-                  { id: 'm3c1', name: 'High Pull Ups / Arcuate', weeks: ['4x4', '5x4', '5x5', '2x3'], rest: 120, anim: 'arc', load: 'Esplosivo' },
-                  { id: 'm3c2', name: 'Muscle Up (banda minima / anelli)', weeks: ['4x2–3', '4x3', '5x3', '2x2'], rest: 150, anim: 'arc', load: 'Banda min / Anelli' },
-                  { id: 'm3c3', name: 'Trazioni L-Sit', weeks: ['4x6', '5x6', '5x7', '2x4'], rest: 90, anim: 'core', load: 'Gambe 90°' },
-                  { id: 'm3c4', name: 'Dip su Anelli (3-0-1-0)', weeks: ['4x10', '4x12', '4x14', '2x6'], rest: 90, anim: 'dip', load: 'Tempo 3-0-1-0' },
-                  { id: 'm3c5', name: 'Finisher KB & Core', weeks: ['3 Round', '3 Round', '4 Round', '2 Round'], rest: 90, anim: 'kb', load: '4 stazioni', isFinisher: true }
-                ]
-              },
-              D: {
-                code: 'D', short: 'Gio D', title: 'Giorno D: Zavorre Pesanti a Buffer & Ipertrofia',
-                focus: 'Nuovi carichi pesanti calibrati sui massimali post-M2 (+35 kg / +45 kg).',
-                exercises: [
-                  { id: 'm3d1', name: 'Trazioni Zavorrate', weeks: ['5x3 @ +26 kg', '5x3 @ +28 kg', '5x2–3 @ +30 kg', '2x3 @ +15 kg'], defaultKg: [26, 28, 30, 15], rest: 150, anim: 'arc', load: 'Zavorra sbarra' },
-                  { id: 'm3d2', name: 'Dip Zavorrati', weeks: ['4x4 @ +32 kg', '4x4 @ +35 kg', '4x3–4 @ +38 kg', '2x3 @ +20 kg'], defaultKg: [32, 35, 38, 20], rest: 150, anim: 'dip', load: 'Zavorra parallele' },
-                  { id: 'm3d3', name: 'Rematore / Pulley', weeks: ['4x10', '4x11', '4x12', '2x8'], rest: 90, anim: 'arc', load: 'Macchina / Cavo' },
-                  { id: 'm3d4', name: 'Panca / Chest Press', weeks: ['4x10', '4x11', '4x12', '2x8'], rest: 90, anim: 'dip', load: 'Manubri / Macch.' },
-                  { id: 'm3d5', name: 'Superset Braccia', weeks: ['3x12+12', '3x12+12', '3x12+12', '2x10+10'], rest: 60, anim: 'dip', load: 'Curl + Pushdown' },
-                  { id: 'm3d6', name: 'Finisher KB & Core', weeks: ['3 Round', '3 Round', '4 Round', '2 Round'], rest: 90, anim: 'kb', load: '4 stazioni', isFinisher: true }
-                ]
-              },
-              E: {
-                code: 'E', short: 'Gio E', title: 'Giorno E: Gambe & Rientro Graduale Skill Isometriche',
-                focus: 'Forza e ipertrofia gambe seguite da Planche Lean e Front Lever senza fastidi.',
-                exercises: [
-                  { id: 'm3e1', name: 'Leg Press 45°', weeks: ['4x10', '4x11', '4x12', '2x8'], rest: 90, anim: 'kb', load: 'Macchina' },
-                  { id: 'm3e2', name: 'Leg Extension & Leg Curl', weeks: ['4x12', '4x14', '4x15', '2x10'], rest: 60, anim: 'kb', load: 'Macchine' },
-                  { id: 'm3e3', name: 'Calf / Adductor / Abductor', weeks: ['3x15', '3x18', '3x20', '2x12'], rest: 60, anim: 'kb', load: 'Macchine' },
-                  { id: 'm3e4', name: 'Planche Lean Hold (rientro)', weeks: ['4x8–10"', '4x10–12"', '4x12–14"', '2x8"'], rest: 60, anim: 'core', load: 'Isometria' },
-                  { id: 'm3e5', name: 'Front Lever (Tuck / Adv. Tuck)', weeks: ['4x5–6"', '4x6–8"', '4x8–10"', '2x5"'], rest: 60, anim: 'core', load: 'Tuck / Adv. Tuck' },
-                  { id: 'm3e6', name: 'Finisher KB & Core', weeks: ['3 Round', '3 Round', '4 Round', '2 Round'], rest: 90, anim: 'kb', load: '4 stazioni', isFinisher: true }
-                ]
-              }
-            }
-          },
-          {
-            id: 'm2',
-            code: 'M2',
-            name: 'Mesociclo 2: Sblocco Muscle Up e Progressione',
-            subtitle: '4 settimane (3 carico + Sett. 4 scarico attivo 50%)',
-            weeksCount: 4,
-            finisher: FINISHER_M2,
-            params: [
-              { label: 'Trazioni Zavorrate 1RM (M1)', val: '+30 kg (20 libere)' },
-              { label: 'Dip Zavorrati 1RM (M1)', val: '+40 kg (30 libere)' },
-              { label: 'HSPU al Muro', val: '12 rep' },
-              { label: 'Flessioni', val: '60 rep' },
-              { label: 'Hollow / Plank', val: '60"' }
-            ],
-            days: {
-              A: {
-                code: 'A', short: 'Gio A', title: 'Giorno A: Spinta Verticale & Transizione MU',
-                focus: 'Tirata ad arco con avambracci paralleli al terreno per creare spazio al giro polsi.',
-                exercises: [
-                  { id: 'm2a1', name: 'Trazioni Modello MU (Arcuate)', weeks: ['4x4', '4x5', '5x4', '2x3'], rest: 150, anim: 'arc', load: 'Corpo libero' },
-                  { id: 'm2a2', name: 'HSPU al Muro (fermo 2")', weeks: ['4x4', '4x5', '5x4', '2x3'], rest: 120, anim: 'hspu', load: 'Fermo 2"' },
-                  { id: 'm2a3', name: 'Dip Parallele (Veloci / Esplosivi)', weeks: ['4x10', '4x12', '4x14', '2x8'], rest: 90, anim: 'dip', load: 'Esplosivi' },
-                  { id: 'm2a4', name: 'False Grip Ring Hang + Negative', weeks: ['3x(10"+3)', '3x(12"+3)', '3x(15"+4)', '2x(10"+2)'], rest: 120, anim: 'arc', load: 'Anelli' },
-                  { id: 'm2a5', name: 'Finisher KB & Core', weeks: ['3 Round', '4 Round', '4 Round', '2 Round'], rest: 90, anim: 'kb', load: '7 stazioni', isFinisher: true }
-                ]
-              },
-              B: {
-                code: 'B', short: 'Gio B', title: 'Giorno B: Densità Trazione & Spinta Orizzontale',
-                focus: 'Volume di tirata pulita e False Grip orizzontale.',
-                exercises: [
-                  { id: 'm2b1', name: 'Progressione Trazioni Prone', weeks: ['5x8', '5x9', '5x10', '3x5'], rest: 90, anim: 'arc', load: 'Buffer alto S4' },
-                  { id: 'm2b2', name: 'Piegamenti in Deficit (Parallette)', weeks: ['4x15', '4x18', '4x20', '2x10'], rest: 90, anim: 'dip', load: 'Parallette' },
-                  { id: 'm2b3', name: 'Australian Pull Up (False Grip)', weeks: ['4x10', '4x12', '4x14', '2x8'], rest: 60, anim: 'arc', load: 'False Grip' },
-                  { id: 'm2b4', name: 'Dragon Flag (Negative 4")', weeks: ['4x4', '4x5', '4x6', '2x3'], rest: 120, anim: 'core', load: 'Negativa 4"' },
-                  { id: 'm2b5', name: 'Finisher KB & Core', weeks: ['3 Round', '4 Round', '4 Round', '2 Round'], rest: 90, anim: 'kb', load: '7 stazioni', isFinisher: true }
-                ]
-              },
-              C: {
-                code: 'C', short: 'Gio C', title: 'Giorno C: Il Core del Muscle Up',
-                focus: 'Transizione con elastico e tirate esplosive al petto/ombelico.',
-                exercises: [
-                  { id: 'm2c1', name: 'Muscle Up Assistito (Elastico/Anelli)', weeks: ['4x3', '4x4', '5x3', '2x2'], rest: 150, anim: 'arc', load: 'Assistito' },
-                  { id: 'm2c2', name: 'High Pull Ups Esplosivi', weeks: ['4x4', '4x5', '5x4', '2x3'], rest: 120, anim: 'arc', load: 'Esplosivo' },
-                  { id: 'm2c3', name: 'Trazioni L-Sit', weeks: ['4x5', '4x6', '5x5', '2x3'], rest: 90, anim: 'core', load: 'L-Sit' },
-                  { id: 'm2c4', name: 'Dip Anelli / Parallele (3-0-1-0)', weeks: ['4x8', '4x10', '4x12', '2x6'], rest: 90, anim: 'dip', load: 'Tempo 3-0-1-0' },
-                  { id: 'm2c5', name: 'Frog Stand / Wall Walk Hold', weeks: ['4x30"', '4x35"', '4x40"', '2x20"'], rest: 60, anim: 'core', load: 'Tenuta' },
-                  { id: 'm2c6', name: 'Finisher KB & Core', weeks: ['3 Round', '4 Round', '4 Round', '2 Round'], rest: 90, anim: 'kb', load: '7 stazioni', isFinisher: true }
-                ]
-              },
-              D: {
-                code: 'D', short: 'Gio D', title: 'Giorno D: Zavorre Pesanti & Ipertrofia',
-                focus: 'Progressione sub-massimale e lavoro complementare.',
-                exercises: [
-                  { id: 'm2d1', name: 'Trazioni Zavorrate (Sbarra)', weeks: ['5x3 @ +20 kg', '5x3 @ +22.5 kg', '5x3 @ +25 kg', '2x3 @ +10 kg'], defaultKg: [20, 22.5, 25, 10], rest: 150, anim: 'arc', load: 'Zavorra' },
-                  { id: 'm2d2', name: 'Dip Zavorrati (Parallele)', weeks: ['4x5 @ +25 kg', '4x5 @ +30 kg', '4x4 @ +35 kg', '2x4 @ +15 kg'], defaultKg: [25, 30, 35, 15], rest: 150, anim: 'dip', load: 'Zavorra' },
-                  { id: 'm2d3', name: 'Rematore Pulley / Macchina', weeks: ['4x10', '4x11 (+2.5%)', '4x12 (+5%)', '2x8'], rest: 90, anim: 'arc', load: 'Pulley' },
-                  { id: 'm2d4', name: 'Chest Press / Panca Manubri', weeks: ['4x10', '4x11 (+2.5%)', '4x12 (+5%)', '2x8'], rest: 90, anim: 'dip', load: 'Manubri' },
-                  { id: 'm2d5', name: 'Superset Braccia (Curl + Pushdown)', weeks: ['3x12+12', '3x12+12', '3x12+12', '2x10+10'], rest: 60, anim: 'dip', load: 'Superset' },
-                  { id: 'm2d6', name: 'EMOM 15\' Core Esplosivo KB', weeks: ['3 Round (15\')', '3 Round (15\')', '4 Round (20\')', '2 Round (10\')'], rest: 60, anim: 'kb', load: 'EMOM' },
-                  { id: 'm2d7', name: 'Finisher KB & Core', weeks: ['3 Round', '4 Round', '4 Round', '2 Round'], rest: 90, anim: 'kb', load: '7 stazioni', isFinisher: true }
-                ]
-              },
-              E: {
-                code: 'E', short: 'Gio E', title: 'Giorno E: Gambe & Specializzazione Skill',
-                focus: 'Arti inferiori + leve isometriche Planche Lean e Front Lever.',
-                exercises: [
-                  { id: 'm2e1', name: 'Leg Press 45°', weeks: ['4x10', '4x11', '4x12', '2x8'], rest: 90, anim: 'kb', load: 'Macchina' },
-                  { id: 'm2e2', name: 'Leg Extension & Leg Curl', weeks: ['4x12', '4x14', '4x15', '2x10'], rest: 60, anim: 'kb', load: 'Macchine' },
-                  { id: 'm2e3', name: 'Calf Machine & Add/Abd', weeks: ['3x15', '3x18', '3x20', '2x12'], rest: 60, anim: 'kb', load: 'Macchine' },
-                  { id: 'm2e4', name: 'Planche Lean Hold', weeks: ['4x12"', '4x14"', '4x15"', '2x8"'], rest: 60, anim: 'core', load: 'Isometria' },
-                  { id: 'm2e5', name: 'Propedeutica Front Lever', weeks: ['4x6"', '4x7"', '4x8"', '2x5"'], rest: 60, anim: 'core', load: 'Tuck / Adv. Tuck' },
-                  { id: 'm2e6', name: 'Finisher KB & Core', weeks: ['3 Round', '4 Round', '4 Round', '2 Round'], rest: 90, anim: 'kb', load: '7 stazioni', isFinisher: true }
-                ]
-              }
-            }
-          },
-          {
-            id: 'm1',
-            code: 'M1',
-            name: 'Mesociclo 1: Base Forza & Condizionamento (Archivio)',
-            subtitle: 'Archivio di riferimento e parametri di uscita',
-            weeksCount: 4,
-            finisher: FINISHER_M3,
-            params: [
-              { label: 'Trazioni Zavorrate 1RM', val: '+30 kg (20 libere)' },
-              { label: 'Dip Zavorrati 1RM', val: '+40 kg (30 libere)' },
-              { label: 'HSPU al Muro', val: '12 rep' },
-              { label: 'Flessioni', val: '60 rep' },
-              { label: 'Core Hollow / Plank', val: '60"' }
-            ],
-            days: {
-              A: {
-                code: 'A', short: 'Gio A', title: 'Giorno A: Spinta Base & HSPU',
-                focus: 'Costruzione forza base di spinta verticale e orizzontale.',
-                exercises: [
-                  { id: 'm1a1', name: 'HSPU al Muro', weeks: ['4x4', '4x5', '4x6', '2x3'], rest: 120, anim: 'hspu', load: 'Base' },
-                  { id: 'm1a2', name: 'Dip Parallele', weeks: ['4x10', '4x12', '4x14', '2x8'], rest: 90, anim: 'dip', load: 'Base' },
-                  { id: 'm1a3', name: 'Flessioni a Terra', weeks: ['4x20', '4x25', '4x30', '2x15'], rest: 60, anim: 'dip', load: 'Volume' }
-                ]
-              },
-              B: {
-                code: 'B', short: 'Gio B', title: 'Giorno B: Tirata Base & Core',
-                focus: 'Volume di trazione prona e tenute di Hollow/Plank.',
-                exercises: [
-                  { id: 'm1b1', name: 'Trazioni Prone', weeks: ['5x6', '5x7', '5x8', '3x4'], rest: 90, anim: 'arc', load: 'Base' },
-                  { id: 'm1b2', name: 'Australian Pull Up', weeks: ['4x12', '4x14', '4x15', '2x8'], rest: 60, anim: 'arc', load: 'Base' },
-                  { id: 'm1b3', name: 'Hollow & Plank Hold', weeks: ['4x45"', '4x50"', '4x60"', '2x30"'], rest: 60, anim: 'core', load: 'Core' }
-                ]
-              },
-              C: {
-                code: 'C', short: 'Gio C', title: 'Giorno C: Zavorre Introduttive',
-                focus: 'Prime serie zavorrate di Trazioni e Dip.',
-                exercises: [
-                  { id: 'm1c1', name: 'Trazioni Zavorrate Base', weeks: ['4x4 @ +15 kg', '4x4 @ +17.5 kg', '4x4 @ +20 kg', '2x3 @ +10 kg'], defaultKg: [15, 17.5, 20, 10], rest: 150, anim: 'arc', load: 'Zavorra' },
-                  { id: 'm1c2', name: 'Dip Zavorrati Base', weeks: ['4x5 @ +20 kg', '4x5 @ +22.5 kg', '4x5 @ +25 kg', '2x4 @ +12.5 kg'], defaultKg: [20, 22.5, 25, 12.5], rest: 150, anim: 'dip', load: 'Zavorra' }
-                ]
-              },
-              D: {
-                code: 'D', short: 'Gio D', title: 'Giorno D: Gambe & Condizionamento',
-                focus: 'Richiamo gambe e circuito Kettlebell di base.',
-                exercises: [
-                  { id: 'm1d1', name: 'Goblet Squat KB', weeks: ['4x12', '4x14', '4x15', '2x10'], rest: 60, anim: 'kb', load: 'KB' },
-                  { id: 'm1d2', name: 'Russian KB Swing', weeks: ['4x15', '4x18', '4x20', '2x12'], rest: 60, anim: 'kb', load: 'KB' }
-                ]
-              }
-            }
-          }
-        ];
-      }
-
-      function buildDefaultState() {
-        return {
-          activeTab: 'workout',
-          activeMesoId: 'm3',
-          activeDay: 'A',
-          activeWeek: 0,
-          mesocycles: buildInitialMesocycles(),
-          setLogs: {},
-          lastByName: {},
-          completed: {},
-          week5Checks: {},
-          week5Results: {},
-          history: [],
-          recoveryBpms: [],
-          finisherRounds: 0,
-          finisherMode: 'Circuito',
-          voiceEnabled: true,
-          kbLibrary: clone(DEFAULT_KB_LIBRARY),
-          kbSelectedIds: ['kb1', 'kb5', 'kb10'],
-          kbCatFilter: 'Tutti',
-          calcBw: 75,
-          calc1rm: 35
-        };
-      }
-
-      function loadState() {
-        try {
-          var raw = localStorage.getItem(STORAGE_KEY);
-          if (!raw) return buildDefaultState();
-          var parsed = JSON.parse(raw);
-          var def = buildDefaultState();
-          var out = Object.assign({}, def, parsed);
-          if (!Array.isArray(out.mesocycles) || out.mesocycles.length === 0) out.mesocycles = buildInitialMesocycles();
-          if (!out.mesocycles.some(function (m) { return m.id === out.activeMesoId; })) out.activeMesoId = out.mesocycles[0].id;
-          if (!Array.isArray(out.kbLibrary) || out.kbLibrary.length === 0) out.kbLibrary = clone(DEFAULT_KB_LIBRARY);
-          if (!Array.isArray(out.kbSelectedIds)) out.kbSelectedIds = [];
-          if (!Array.isArray(out.history)) out.history = [];
-          if (!Array.isArray(out.recoveryBpms)) out.recoveryBpms = [];
-          if (!out.setLogs) out.setLogs = {};
-          if (!out.lastByName) out.lastByName = {};
-          if (!out.completed) out.completed = {};
-          if (!out.week5Checks) out.week5Checks = {};
-          if (!out.week5Results) out.week5Results = {};
-          return out;
-        } catch (e) {
-          return buildDefaultState();
-        }
-      }
-
-      var state = loadState();
-      var expandedExId = null;
-
-      function saveState() {
-        try {
-          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-        } catch (e) {
-          showToast('Memoria locale piena');
-        }
-      }
-
-      function getActiveMeso() {
-        var found = state.mesocycles.find(function (m) { return m.id === state.activeMesoId; });
-        return found || state.mesocycles[0];
-      }
-
-      function getActiveDay() {
-        var meso = getActiveMeso();
-        var keys = Object.keys(meso.days);
-        if (!meso.days[state.activeDay]) state.activeDay = keys[0];
-        return meso.days[state.activeDay];
-      }
-
-      function exKey(mesoId, dayCode, weekIdx, exId) {
-        return mesoId + '_' + dayCode + '_' + weekIdx + '_' + exId;
-      }
-
-      // ==================== TOAST & MODALI ====================
-      var toastTimer = null;
-      function showToast(msg) {
-        var el = document.getElementById('toast');
-        if (!el) return;
-        el.textContent = msg;
-        el.classList.remove('hidden');
-        clearTimeout(toastTimer);
-        toastTimer = setTimeout(function () { el.classList.add('hidden'); }, 2200);
-      }
-
-      function openModal(id) {
-        var el = document.getElementById(id);
-        if (!el) return;
-        el.classList.remove('hidden');
-        el.classList.add('flex');
-      }
-
-      function closeModal(id) {
-        var el = document.getElementById(id);
-        if (!el) return;
-        el.classList.add('hidden');
-        el.classList.remove('flex');
-      }
-
-      // ==================== AUDIO & VOCE ====================
-      var audioCtx = null;
-      function beep(freq, dur) {
-        try {
-          var Ctx = window.AudioContext || window.webkitAudioContext;
-          if (!Ctx) return;
-          if (!audioCtx) audioCtx = new Ctx();
-          if (audioCtx.state === 'suspended') audioCtx.resume();
-          var osc = audioCtx.createOscillator();
-          var g = audioCtx.createGain();
-          osc.type = 'triangle';
-          osc.frequency.value = freq || 880;
-          g.gain.setValueAtTime(0.16, audioCtx.currentTime);
-          g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + (dur || 0.14));
-          osc.connect(g);
-          g.connect(audioCtx.destination);
-          osc.start();
-          osc.stop(audioCtx.currentTime + (dur || 0.14));
-        } catch (e) {}
-      }
-
-      function speak(text) {
-        if (!state.voiceEnabled || !('speechSynthesis' in window)) return;
-        try {
-          window.speechSynthesis.cancel();
-          var u = new SpeechSynthesisUtterance(text);
-          u.lang = 'it-IT';
-          u.rate = 1.05;
-          window.speechSynthesis.speak(u);
-        } catch (e) {}
-      }
-
-      function toggleVoice() {
-        state.voiceEnabled = !state.voiceEnabled;
-        saveState();
-        updateVoiceUI();
-        showToast(state.voiceEnabled ? 'Coach vocale ON' : 'Coach vocale OFF');
-        if (state.voiceEnabled) speak('Coach attivo');
-      }
-
-      function updateVoiceUI() {
-        var b = document.getElementById('voice-btn');
-        if (!b) return;
-        b.textContent = state.voiceEnabled ? '🗣️' : '🔇';
-        b.style.opacity = state.voiceEnabled ? '1' : '0.45';
-      }
-
-      // ==================== TIMER SESSIONE ====================
-      var sessionSec = 0;
-      var sessionRun = false;
-      var sessionIv = null;
-
-      function updateSessionUI() {
-        var clk = document.getElementById('session-clock');
-        var btn = document.getElementById('session-toggle-btn');
-        var dot = document.getElementById('session-dot');
-        if (clk) clk.textContent = formatHMS(sessionSec);
-        if (btn) {
-          btn.textContent = sessionRun ? '⏸ Pausa' : (sessionSec > 0 ? '▶ Riprendi' : '▶ Avvia');
-          btn.className = sessionRun
-            ? 'px-3.5 py-2 rounded-xl bg-[#f97316] text-[#0d1117] text-xs font-black active:scale-95'
-            : 'px-3.5 py-2 rounded-xl bg-[#a3e635] text-[#0d1117] text-xs font-black active:scale-95';
-        }
-        if (dot) {
-          dot.className = sessionRun
-            ? 'w-2.5 h-2.5 rounded-full bg-[#a3e635] animate-pulse shrink-0'
-            : 'w-2.5 h-2.5 rounded-full bg-slate-500 shrink-0';
-        }
-      }
-
-      function toggleSessionTimer() {
-        if (sessionRun) {
-          clearInterval(sessionIv);
-          sessionIv = null;
-          sessionRun = false;
-        } else {
-          sessionRun = true;
-          sessionIv = setInterval(function () {
-            sessionSec += 1;
-            updateSessionUI();
-          }, 1000);
-        }
-        updateSessionUI();
-      }
-
-      function resetSessionTimer() {
-        clearInterval(sessionIv);
-        sessionIv = null;
-        sessionRun = false;
-        sessionSec = 0;
-        updateSessionUI();
-      }
-
-      // ==================== TIMER RECUPERO ====================
-      var restTotal = 150;
-      var restRem = 150;
-      var restRun = false;
-      var restIv = null;
-
-      function updateRestUI() {
-        var clk = document.getElementById('rest-clock');
-        var btn = document.getElementById('rest-toggle-btn');
-        if (clk) {
-          clk.textContent = formatMS(restRem);
-          clk.className = 'text-xl font-black tabular-nums leading-none ' + ((restRun && restRem <= 10) ? 'text-[#f97316]' : 'text-[#a3e635]');
-        }
-        if (btn) {
-          btn.textContent = restRun ? 'Pausa' : 'Start';
-          btn.className = restRun
-            ? 'flex-1 py-1.5 rounded-lg bg-[#f97316] text-[#0d1117] text-[11px] font-black'
-            : 'flex-1 py-1.5 rounded-lg bg-[#a3e635] text-[#0d1117] text-[11px] font-black';
-        }
-      }
-
-      function stopRest() {
-        clearInterval(restIv);
-        restIv = null;
-        restRun = false;
-        updateRestUI();
-      }
-
-      function toggleRestTimer() {
-        if (restRun) { stopRest(); return; }
-        if (restRem <= 0) restRem = restTotal;
-        restRun = true;
-        updateRestUI();
-        beep(660, 0.08);
-        restIv = setInterval(function () {
-          restRem -= 1;
-          if (restRem === 10) { beep(740, 0.1); speak('Dieci secondi'); }
-          if (restRem <= 3 && restRem >= 1) { beep(880, 0.1); speak(String(restRem)); }
-          if (restRem <= 0) {
-            restRem = 0;
-            stopRest();
-            beep(1046, 0.22);
-            speak('Recupero terminato, vai!');
-            showToast('Recupero terminato!');
-            return;
-          }
-          updateRestUI();
+    document.getElementById("toggleTimerBtn").addEventListener("click", (e) => {
+      if (timerId) {
+        clearInterval(timerId); timerId = null; e.target.textContent = "▶ Avvia";
+      } else {
+        timerId = setInterval(() => {
+          elapsedSec += 1;
+          document.getElementById("sessionTimer").textContent = formatTime(elapsedSec);
         }, 1000);
+        e.target.textContent = "⏸ Pausa";
       }
+    });
 
-      function resetRestTimer() {
-        stopRest();
-        restRem = restTotal;
-        updateRestUI();
-      }
+    document.getElementById("resetTimerBtn").addEventListener("click", () => {
+      clearInterval(timerId); timerId = null; elapsedSec = 0;
+      document.getElementById("sessionTimer").textContent = "00:00:00";
+      document.getElementById("toggleTimerBtn").textContent = "▶ Avvia";
+    });
 
-      function setRestPreset(sec) {
-        stopRest();
-        restTotal = sec;
-        restRem = sec;
-        updateRestUI();
-      }
+    document.getElementById("searchInput").addEventListener("input", (e) => {
+      searchQuery = e.target.value;
+      renderList();
+    });
 
-      function startRestAuto(sec, label) {
-        setRestPreset(sec);
-        toggleRestTimer();
-        if (label) showToast('Recupero ' + formatRestShort(sec) + ' avviato');
-      }
+    document.getElementById("clearSelectedBtn").addEventListener("click", () => {
+      selected.clear();
+      saveSelected();
+      renderList();
+    });
 
-      function logRecoveryBpm() {
-        var inp = document.getElementById('rest-bpm-input');
-        var v = parseInt(inp.value, 10);
-        if (isNaN(v) || v < 40 || v > 220) {
-          showToast('Inserisci BPM validi (40–220)');
-          return;
+    document.getElementById("exportProgBtn").addEventListener("click", () => {
+      const payload = {
+        app: "ReDarioSuperFIT",
+        version: 1,
+        exportedAt: new Date().toISOString(),
+        kbSelectedIds: [...selected]
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "sessione-kb.prog";
+      a.click();
+      URL.revokeObjectURL(url);
+    });
+
+    document.getElementById("importProgInput").addEventListener("change", async (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      try {
+        const data = JSON.parse(await file.text());
+        if (Array.isArray(data.kbSelectedIds)) {
+          selected = new Set(data.kbSelectedIds);
+          saveSelected();
+          renderList();
         }
-        state.recoveryBpms.unshift({
-          bpm: v,
-          date: new Date().toLocaleDateString('it-IT', { day: '2-digit', month: '2-digit' })
-        });
-        if (state.recoveryBpms.length > 40) state.recoveryBpms = state.recoveryBpms.slice(0, 40);
-        inp.value = '';
-        saveState();
-        showToast('❤️ ' + v + ' BPM salvati');
-        if (state.activeTab === 'dash') renderDash();
+      } catch {
+        alert("File .prog non valido.");
       }
+      e.target.value = "";
+    });
 
-      // ==================== NAVIGAZIONE TAB ====================
-      function switchTab(name) {
-        state.activeTab = name;
-        saveState();
-        ['workout', 'kblab', 'dash', 'history'].forEach(function (t) {
-          var sec = document.getElementById('tab-' + t);
-          var nav = document.getElementById('nav-' + t);
-          if (sec) sec.classList.toggle('hidden', t !== name);
-          if (nav) {
-            nav.className = t === name
-              ? 'py-2.5 rounded-xl bg-[#a3e635] text-[#0d1117] text-[11px] font-black'
-              : 'py-2.5 rounded-xl bg-[#161b22] text-slate-300 border border-white/10 text-[11px] font-extrabold';
-          }
-        });
-        if (name === 'workout') renderWorkout();
-        if (name === 'kblab') renderKbLab();
-        if (name === 'dash') renderDash();
-        if (name === 'history') renderHistory();
-      }
+    if ("serviceWorker" in navigator) {
+      navigator.serviceWorker.register("sw.js").catch(() => {});
+    }
 
-      // ==================== RENDER SCHEDA ====================
-      function renderWorkout() {
-        var meso = getActiveMeso();
-        var day = getActiveDay();
-        var maxWeeks = meso.weeksCount || 4;
-        if (state.activeWeek >= maxWeeks) state.activeWeek = 0;
-
-        document.getElementById('header-meso-badge').textContent = meso.code + ' ▾';
-        document.getElementById('header-meso-sub').textContent = meso.name;
-        document.getElementById('meso-info-tag').textContent = meso.code + ' · ' + meso.subtitle;
-        document.getElementById('day-title').textContent = day.title;
-        document.getElementById('day-focus').textContent = day.focus;
-
-        var fLen = (meso.finisher || FINISHER_M3).length;
-        document.getElementById('finisher-card-title').textContent = '🔥 Finisher KB & Core (' + fLen + ' Stazioni)';
-
-        var dayCodes = Object.keys(meso.days);
-        var daySel = document.getElementById('day-selector');
-        daySel.className = dayCodes.length <= 4 ? 'grid grid-cols-4 gap-1.5' : 'grid grid-cols-5 gap-1.5';
-        daySel.innerHTML = dayCodes.map(function (c) {
-          var active = c === day.code;
-          return '<button type="button" onclick="window.app.selectDay(\'' + c + '\')" class="py-2.5 rounded-xl text-xs font-black ' +
-            (active ? 'bg-[#a3e635] text-[#0d1117]' : 'bg-[#21262d] text-slate-300') + '">' + esc(meso.days[c].short) + '</button>';
-        }).join('');
-
-        var weekSel = document.getElementById('week-selector');
-        weekSel.className = maxWeeks === 5 ? 'grid grid-cols-5 gap-1.5' : 'grid grid-cols-4 gap-1.5';
-        var wLabels = maxWeeks === 5 ? ['S1', 'S2', 'S3', 'S4 Scar.', 'S5 Test'] : ['Sett. 1', 'Sett. 2', 'Sett. 3', 'S4 Scar.'];
-        weekSel.innerHTML = wLabels.map(function (lbl, i) {
-          var active = i === state.activeWeek;
-          var cls = active
-            ? (i === 3 ? 'bg-[#f97316] text-[#0d1117]' : 'bg-[#a3e635] text-[#0d1117]')
-            : 'bg-[#21262d] text-slate-300';
-          return '<button type="button" onclick="window.app.selectWeek(' + i + ')" class="py-2 rounded-xl text-[11px] font-black ' + cls + '">' + lbl + '</button>';
-        }).join('');
-
-        var wsBadge = document.getElementById('week-status-badge');
-        var deloadB = document.getElementById('deload-banner');
-        var testB = document.getElementById('test-banner');
-        if (state.activeWeek === 3) {
-          wsBadge.textContent = 'Sett. 4 · Scarico Attivo';
-          wsBadge.className = 'font-black text-[#f97316]';
-          deloadB.classList.remove('hidden');
-          testB.classList.add('hidden');
-        } else if (state.activeWeek === 4 && maxWeeks === 5) {
-          wsBadge.textContent = 'Sett. 5 · Test Obiettivi';
-          wsBadge.className = 'font-black text-[#a3e635]';
-          deloadB.classList.add('hidden');
-          testB.classList.remove('hidden');
-        } else {
-          wsBadge.textContent = 'Sett. ' + (state.activeWeek + 1) + ' · Carico';
-          wsBadge.className = 'font-black text-[#a3e635]';
-          deloadB.classList.add('hidden');
-          testB.classList.add('hidden');
-        }
-
-        var exBox = document.getElementById('exercises-container');
-        var w5Box = document.getElementById('week5-container');
-
-        if (state.activeWeek === 4 && maxWeeks === 5 && meso.week5Targets) {
-          exBox.classList.add('hidden');
-          w5Box.classList.remove('hidden');
-          w5Box.innerHTML = meso.week5Targets.map(function (t) {
-            var ck = Boolean(state.week5Checks[t.id]);
-            var val = state.week5Results[t.id] || '';
-            return '<div class="card rounded-2xl p-3 space-y-2 ' + (ck ? 'border-[#a3e635]/50' : '') + '">' +
-              '<button type="button" onclick="window.app.toggleW5(\'' + t.id + '\')" class="w-full flex items-start gap-2.5 text-left">' +
-              '<span class="w-7 h-7 rounded-xl flex items-center justify-center text-xs font-black shrink-0 ' + (ck ? 'bg-[#a3e635] text-[#0d1117]' : 'bg-[#21262d] text-slate-400') + '">' + (ck ? '✓' : '·') + '</span>' +
-              '<div><div class="text-xs font-black text-white">' + esc(t.name) + '</div><div class="text-[11px] text-slate-300">' + esc(t.target) + '</div></div></button>' +
-              '<input type="text" value="' + esc(val) + '" oninput="window.app.saveW5Val(\'' + t.id + '\', this.value)" placeholder="Valore ottenuto..." class="w-full card-2 rounded-xl px-3 py-2 text-xs font-bold text-[#a3e635]" /></div>';
-          }).join('');
-          return;
-        }
-
-        w5Box.classList.add('hidden');
-        exBox.classList.remove('hidden');
-
-        exBox.innerHTML = day.exercises.map(function (ex, idx) {
-          var key = exKey(meso.id, day.code, state.activeWeek, ex.id);
-          var done = Boolean(state.completed[key]);
-          var logs = state.setLogs[key] || [];
-          var last = state.lastByName[ex.name.toLowerCase()];
-          var isOpen = expandedExId === ex.id;
-          var target = ex.weeks[state.activeWeek] || ex.weeks[0];
-          var defKg = Array.isArray(ex.defaultKg) ? (ex.defaultKg[state.activeWeek] || 0) : (last ? last.kg : 0);
-          var lastTxt = last ? ((last.kg > 0 ? '+' + last.kg + 'kg' : 'BW') + ' × ' + last.reps + (last.rpe ? ' @RPE' + last.rpe : '') + (last.bpm ? ' ❤️' + last.bpm : '')) : '—';
-
-          var html = '<article class="card rounded-2xl p-3 space-y-2.5 ' + (done ? 'opacity-70 border-[#a3e635]/40' : '') + '">';
-          html += '<div class="flex items-start justify-between gap-2">';
-          html += '<button type="button" onclick="window.app.toggleExDone(\'' + ex.id + '\')" class="flex items-start gap-2.5 text-left flex-1 min-w-0">';
-          html += '<span class="w-8 h-8 rounded-xl flex items-center justify-center text-xs font-black shrink-0 ' + (done ? 'bg-[#a3e635] text-[#0d1117]' : 'bg-[#21262d] text-slate-300') + '">' + (done ? '✓' : (idx + 1)) + '</span>';
-          html += '<div class="min-w-0"><div class="text-sm font-black text-white leading-snug ' + (done ? 'line-through text-slate-400' : '') + '">' + esc(ex.name) + '</div>';
-          html += '<div class="text-[10px] text-slate-400 mt-0.5">Rec ' + formatRestShort(ex.rest || 90) + ' · ' + esc(ex.load || '') + '</div></div></button></div>';
-
-          html += '<div class="card-2 rounded-xl px-3 py-2 flex items-center justify-between gap-2">';
-          html += '<div><div class="text-[9px] uppercase font-bold text-slate-400">Sett. ' + (state.activeWeek + 1) + '</div>';
-          html += '<div class="text-xs font-black ' + (state.activeWeek === 3 ? 'text-[#f97316]' : 'text-[#a3e635]') + '">' + esc(target) + '</div></div>';
-          html += '<div class="text-right"><div class="text-[9px] uppercase font-bold text-slate-400">Ultima volta</div>';
-          html += '<div class="text-[11px] font-bold text-slate-200">' + esc(lastTxt) + '</div></div></div>';
-
-          html += '<div class="grid grid-cols-3 gap-1.5">';
-          html += '<button type="button" onclick="window.app.quickRepeat(\'' + ex.id + '\')" class="py-2 rounded-xl bg-[#21262d] text-[10px] font-black text-[#a3e635]">↺ Ripeti ultima</button>';
-          html += '<button type="button" onclick="window.app.quickDelta(\'' + ex.id + '\', 0, 1)" class="py-2 rounded-xl bg-[#21262d] text-[10px] font-black text-white">+1 rip</button>';
-          html += '<button type="button" onclick="window.app.quickDelta(\'' + ex.id + '\', 2.5, 0)" class="py-2 rounded-xl bg-[#21262d] text-[10px] font-black text-[#f97316]">+2.5 kg</button></div>';
-
-          html += '<div class="grid grid-cols-3 gap-1.5">';
-          if (ex.isFinisher) {
-            html += '<button type="button" onclick="window.app.openFinisher()" class="py-2.5 rounded-xl bg-[#f97316]/20 text-[#f97316] text-[11px] font-black">🔥 Stazioni</button>';
-          } else {
-            html += '<button type="button" onclick="window.app.openDemo(\'' + ex.id + '\')" class="py-2.5 rounded-xl bg-[#21262d] text-[#f97316] text-[11px] font-black">▶ Demo</button>';
-          }
-          html += '<button type="button" onclick="window.app.startRest(' + (ex.rest || 90) + ', \'' + esc(ex.name) + '\')" class="py-2.5 rounded-xl bg-[#21262d] text-[#a3e635] text-[11px] font-black">⏱ ' + formatRestShort(ex.rest || 90) + '</button>';
-          html += '<button type="button" onclick="window.app.toggleLog(\'' + ex.id + '\')" class="py-2.5 rounded-xl ' + (isOpen ? 'bg-[#a3e635] text-[#0d1117]' : 'bg-[#21262d] text-slate-200') + ' text-[11px] font-black">📝 Serie (' + logs.length + ')</button></div>';
-
-          if (isOpen) {
-            html += '<div class="card-2 rounded-xl p-2.5 space-y-2 border border-[#a3e635]/30 fade-in">';
-            html += '<div class="grid grid-cols-4 gap-1.5">';
-            html += '<div><label class="block text-[9px] text-slate-400 font-bold mb-0.5">Kg</label><input id="in-kg-' + ex.id + '" type="number" step="0.5" value="' + defKg + '" class="w-full bg-[#161b22] rounded-lg px-2 py-2 text-xs font-black text-white border border-white/10" /></div>';
-            html += '<div><label class="block text-[9px] text-slate-400 font-bold mb-0.5">Rip/Sec</label><input id="in-rep-' + ex.id + '" type="text" placeholder="5" class="w-full bg-[#161b22] rounded-lg px-2 py-2 text-xs font-black text-white border border-white/10" /></div>';
-            html += '<div><label class="block text-[9px] text-slate-400 font-bold mb-0.5">RPE</label><input id="in-rpe-' + ex.id + '" type="number" step="0.5" min="5" max="10" placeholder="8" class="w-full bg-[#161b22] rounded-lg px-2 py-2 text-xs font-black text-[#f97316] border border-white/10" /></div>';
-            html += '<div><label class="block text-[9px] text-slate-400 font-bold mb-0.5">BPM</label><input id="in-bpm-' + ex.id + '" type="number" min="40" max="220" placeholder="145" class="w-full bg-[#161b22] rounded-lg px-2 py-2 text-xs font-black text-[#f97316] border border-white/10" /></div></div>';
-            html += '<button type="button" onclick="window.app.addSet(\'' + ex.id + '\')" class="w-full py-2.5 rounded-xl bg-[#a3e635] text-[#0d1117] text-xs font-black">+ Serie</button>';
-            if (logs.length > 0) {
-              html += '<div class="space-y-1 pt-1 border-t border-white/10">' + logs.map(function (s, i) {
-                return '<div class="flex items-center justify-between text-[11px] bg-[#161b22] rounded-lg px-2.5 py-1.5">' +
-                  '<span><strong class="text-[#a3e635]">S' + (i + 1) + ':</strong> ' + (s.kg > 0 ? '+' + s.kg + 'kg' : 'BW') + ' × <strong>' + esc(s.reps) + '</strong>' + (s.rpe ? ' @' + s.rpe : '') + (s.bpm ? ' ❤️' + s.bpm : '') + '</span>' +
-                  '<button type="button" onclick="window.app.delSet(\'' + ex.id + '\',' + i + ')" class="text-[#f97316] font-bold px-1">✕</button></div>';
-              }).join('') + '</div>';
-            }
-            html += '</div>';
-          }
-          html += '</article>';
-          return html;
-        }).join('');
-      }
-
-      function addSetEntry(ex, kg, reps, rpe, bpm) {
-        var meso = getActiveMeso();
-        var day = getActiveDay();
-        var key = exKey(meso.id, day.code, state.activeWeek, ex.id);
-        if (!Array.isArray(state.setLogs[key])) state.setLogs[key] = [];
-        var entry = { kg: Number(kg) || 0, reps: String(reps || '1'), rpe: rpe ? Number(rpe) : null, bpm: bpm ? parseInt(bpm, 10) : null };
-        state.setLogs[key].push(entry);
-        state.lastByName[ex.name.toLowerCase()] = entry;
-        state.completed[key] = true;
-        saveState();
-        renderWorkout();
-        startRestAuto(ex.rest || 90, ex.name);
-      }
-
-      // ==================== KB LAB ====================
-      function renderKbLab() {
-        document.getElementById('kb-selected-count').textContent = state.kbSelectedIds.length + ' sel.';
-        document.getElementById('kb-total-count').textContent = state.kbLibrary.length + ' esercizi';
-
-        var cats = ['Tutti', 'Balistici', 'Forza / Grind', 'Core / Anti-Rotazione', 'Carry / Mobilità'];
-        document.getElementById('kb-cat-filters').innerHTML = cats.map(function (c) {
-          var act = state.kbCatFilter === c;
-          return '<button type="button" onclick="window.app.setKbCat(\'' + esc(c) + '\')" class="px-2.5 py-1 rounded-lg text-[10px] font-black ' + (act ? 'bg-[#f97316] text-[#0d1117]' : 'bg-[#21262d] text-slate-300') + '">' + esc(c) + '</button>';
-        }).join('');
-
-        var queueEl = document.getElementById('kb-queue');
-        if (state.kbSelectedIds.length === 0) {
-          queueEl.innerHTML = '<div class="text-[11px] text-slate-400 text-center py-2">Seleziona esercizi dalla libreria qui sotto.</div>';
-        } else {
-          queueEl.innerHTML = state.kbSelectedIds.map(function (id, i) {
-            var k = state.kbLibrary.find(function (x) { return x.id === id; });
-            if (!k) return '';
-            return '<div class="card-2 rounded-xl px-2.5 py-2 flex items-center justify-between gap-2 text-[11px]">' +
-              '<span class="truncate font-bold"><strong class="text-[#a3e635]">' + (i + 1) + '.</strong> ' + esc(k.name) + '</span>' +
-              '<div class="flex gap-1 shrink-0">' +
-              (i > 0 ? '<button type="button" onclick="window.app.moveKb(\'' + id + '\',-1)" class="px-1.5 py-0.5 rounded bg-[#21262d]">↑</button>' : '') +
-              (i < state.kbSelectedIds.length - 1 ? '<button type="button" onclick="window.app.moveKb(\'' + id + '\',1)" class="px-1.5 py-0.5 rounded bg-[#21262d]">↓</button>' : '') +
-              '<button type="button" onclick="window.app.toggleKb(\'' + id + '\')" class="px-1.5 py-0.5 rounded bg-[#21262d] text-[#f97316] font-bold">✕</button></div></div>';
-          }).join('');
-        }
-
-        var list = state.kbCatFilter === 'Tutti'
-          ? state.kbLibrary
-          : state.kbLibrary.filter(function (x) { return x.cat === state.kbCatFilter; });
-
-        document.getElementById('kb-catalog-list').innerHTML = list.map(function (k) {
-          var sel = state.kbSelectedIds.indexOf(k.id) !== -1;
-          return '<button type="button" onclick="window.app.toggleKb(\'' + k.id + '\')" class="w-full text-left card-2 rounded-xl p-2.5 ' + (sel ? 'border-[#a3e635]/60' : '') + '">' +
-            '<div class="flex items-center justify-between gap-2">' +
-            '<span class="text-xs font-black text-white">' + (sel ? '✓ ' : '+ ') + esc(k.name) + '</span>' +
-            '<span class="text-[10px] font-black text-[#a3e635] shrink-0">' + esc(k.target) + '</span></div>' +
-            '<div class="text-[10px] text-[#f97316] font-bold mt-0.5">' + esc(k.cat) + '</div>' +
-            '<div class="text-[11px] text-slate-400 mt-0.5">' + esc(k.cue) + '</div></button>';
-        }).join('');
-      }
-
-      // ==================== DASHBOARD ====================
-      function render1RMCalc() {
-        var bw = Math.max(30, parseFloat(document.getElementById('calc-bw').value) || 75);
-        var add = Math.max(0, parseFloat(document.getElementById('calc-1rm').value) || 0);
-        state.calcBw = bw; state.calc1rm = add; saveState();
-        var tot = bw + add;
-        var rows = [
-          { p: 90, r: '1–2 rip' },
-          { p: 85, r: '2–3 rip' },
-          { p: 80, r: '3–5 rip' },
-          { p: 75, r: '5–6 rip' },
-          { p: 70, r: '6–8 rip' }
-        ];
-        document.getElementById('calc-table').innerHTML = rows.map(function (row) {
-          var targetKg = Math.max(0, Math.round((tot * (row.p / 100) - bw) * 2) / 2);
-          return '<div class="card-2 rounded-xl px-3 py-2 flex items-center justify-between text-xs">' +
-            '<span class="font-black text-white">' + row.p + '% <span class="text-slate-400 font-semibold">(' + row.r + ')</span></span>' +
-            '<span class="font-black text-[#a3e635]">+' + targetKg + ' kg</span></div>';
-        }).join('');
-      }
-
-      function renderDash() {
-        var meso = getActiveMeso();
-        document.getElementById('dash-sessions').textContent = String(state.history.length);
-        var allSets = 0;
-        var allBpms = [];
-        Object.keys(state.setLogs).forEach(function (k) {
-          var arr = state.setLogs[k] || [];
-          allSets += arr.length;
-          arr.forEach(function (s) { if (s.bpm) allBpms.push(s.bpm); });
-        });
-        state.recoveryBpms.forEach(function (r) { if (r.bpm) allBpms.push(r.bpm); });
-
-        document.getElementById('dash-sets').textContent = String(allSets);
-        document.getElementById('dash-bpm-avg').textContent = allBpms.length
-          ? Math.round(allBpms.reduce(function (a, b) { return a + b; }, 0) / allBpms.length)
-          : '--';
-
-        document.getElementById('calc-bw').value = state.calcBw || 75;
-        document.getElementById('calc-1rm').value = state.calc1rm || 35;
-        render1RMCalc();
-
-        // SVG Volume per giorno
-        var codes = Object.keys(meso.days);
-        var bars = codes.map(function (c) {
-          var cnt = 0;
-          for (var w = 0; w < (meso.weeksCount || 4); w++) {
-            meso.days[c].exercises.forEach(function (ex) {
-              cnt += (state.setLogs[exKey(meso.id, c, w, ex.id)] || []).length;
-            });
-          }
-          return { lbl: meso.days[c].short, cnt: cnt };
-        });
-        var maxB = Math.max(1, Math.max.apply(null, bars.map(function (b) { return b.cnt; })));
-        var colW = 280 / bars.length;
-        document.getElementById('dash-volume-svg').innerHTML =
-          '<svg viewBox="0 0 280 80" class="w-full h-20">' +
-          bars.map(function (b, i) {
-            var h = Math.max(4, Math.round((b.cnt / maxB) * 44));
-            var x = i * colW + 10;
-            var y = 58 - h;
-            return '<rect x="' + x + '" y="' + y + '" width="' + (colW - 20) + '" height="' + h + '" rx="4" fill="' + (b.cnt > 0 ? '#a3e635' : '#21262d') + '"/>' +
-              '<text x="' + (i * colW + colW / 2) + '" y="' + (y - 4) + '" text-anchor="middle" fill="#fff" font-size="9" font-weight="800">' + b.cnt + '</text>' +
-              '<text x="' + (i * colW + colW / 2) + '" y="74" text-anchor="middle" fill="#94a3b8" font-size="9" font-weight="700">' + esc(b.lbl) + '</text>';
-          }).join('') + '</svg>';
-
-        // SVG BPM recenti
-        var recentBpms = allBpms.slice(-8);
-        if (recentBpms.length === 0) {
-          document.getElementById('dash-bpm-svg').innerHTML = '<div class="text-[11px] text-slate-400 text-center py-3">Registra almeno un BPM per vedere il grafico.</div>';
-        } else {
-          var minP = Math.min.apply(null, recentBpms) - 5;
-          var maxP = Math.max.apply(null, recentBpms) + 5;
-          var span = Math.max(1, maxP - minP);
-          var pts = recentBpms.map(function (val, idx) {
-            var x = recentBpms.length === 1 ? 140 : 20 + (idx / (recentBpms.length - 1)) * 240;
-            var y = 62 - ((val - minP) / span) * 42;
-            return { x: x, y: y, val: val };
-          });
-          var poly = pts.map(function (p) { return p.x.toFixed(1) + ',' + p.y.toFixed(1); }).join(' ');
-          document.getElementById('dash-bpm-svg').innerHTML =
-            '<svg viewBox="0 0 280 78" class="w-full h-20">' +
-            (pts.length > 1 ? '<polyline points="' + poly + '" fill="none" stroke="#f97316" stroke-width="2.5" stroke-linecap="round"/>' : '') +
-            pts.map(function (p) {
-              return '<circle cx="' + p.x.toFixed(1) + '" cy="' + p.y.toFixed(1) + '" r="3.5" fill="#a3e635"/>' +
-                '<text x="' + p.x.toFixed(1) + '" y="' + Math.max(10, p.y - 7).toFixed(1) + '" text-anchor="middle" fill="#f97316" font-size="8.5" font-weight="800">' + p.val + '</text>';
-            }).join('') + '</svg>';
-        }
-
-        document.getElementById('dash-params-label').textContent = meso.code;
-        document.getElementById('dash-params-list').innerHTML = (meso.params || []).map(function (p) {
-          return '<div class="card-2 rounded-xl px-3 py-2 flex items-center justify-between text-xs">' +
-            '<span class="text-slate-300 font-semibold">' + esc(p.label) + '</span>' +
-            '<span class="font-black text-[#a3e635]">' + esc(p.val) + '</span></div>';
-        }).join('');
-      }
-
-      // ==================== STORICO ====================
-      function renderHistory() {
-        var filter = document.getElementById('history-filter').value || 'ALL';
-        var list = filter === 'ALL'
-          ? state.history
-          : state.history.filter(function (h) { return h.mesoCode === filter; });
-
-        var box = document.getElementById('history-list');
-        if (list.length === 0) {
-          box.innerHTML = '<div class="card rounded-2xl p-5 text-center text-xs text-slate-400">Nessuna sessione salvata per questo filtro.</div>';
-          return;
-        }
-        box.innerHTML = list.map(function (h) {
-          return '<div class="card rounded-2xl p-3.5 space-y-2">' +
-            '<div class="flex items-start justify-between gap-2">' +
-            '<div><div class="text-[10px] font-black text-[#a3e635]">' + esc(h.date) + ' · ' + esc(h.mesoCode) + ' · Sett. ' + h.weekNum + '</div>' +
-            '<div class="text-sm font-black text-white">' + esc(h.title) + '</div></div>' +
-            '<button type="button" onclick="window.app.delHistory(\'' + h.id + '\')" class="px-2 py-1 rounded-lg bg-[#21262d] text-[#f97316] text-xs font-bold">✕</button></div>' +
-            '<div class="flex flex-wrap gap-1.5 text-[10px] font-bold">' +
-            '<span class="px-2 py-1 rounded-lg bg-[#21262d]">⏱ ' + esc(h.duration) + '</span>' +
-            '<span class="px-2 py-1 rounded-lg bg-[#21262d] text-[#a3e635]">' + h.setsCount + ' serie</span>' +
-            (h.avgBpm ? '<span class="px-2 py-1 rounded-lg bg-[#21262d] text-[#f97316]">❤️ Med ' + h.avgBpm + (h.peakBpm ? ' / Picco ' + h.peakBpm : '') + '</span>' : '') +
-            '</div>' +
-            (h.notes ? '<div class="card-2 rounded-xl p-2 text-[11px] text-slate-300">' + esc(h.notes) + '</div>' : '') +
-            '</div>';
-        }).join('');
-      }
-
-      // ==================== DEMO TECNICA ====================
-      var DEMO_INFO = {
-        arc: [
-          ['1. Setup & Presa', 'Impugnatura salda o False Grip, corpo in leggera Hollow.'],
-          ['2. Tirata ad Arco', 'Avambracci paralleli al terreno per allontanare il busto dalla sbarra.'],
-          ['3. Transizione & Chiusura', 'Giro polsi rapido sopra la presa e spinta in Dip.']
-        ],
-        hspu: [
-          ['1. Verticale Attiva', 'Mani leggermente oltre le spalle, glutei contratti e linea compatta.'],
-          ['2. Discesa & Fermo 2"', 'Spalle in avanti in triangolo con la testa, fermo netto senza rimbalzo.'],
-          ['3. Spinta & Lockout', 'Rientra in linea verticale estendendo completamente le braccia.']
-        ],
-        dip: [
-          ['1. Supporto Alto', 'Scapole depresse, gomiti bloccati, petto aperto.'],
-          ['2. Eccentrica Controllata', 'Scendi con gomiti lungo i fianchi fino a spalla sotto il gomito.'],
-          ['3. Risalita Pulita', 'Spinta decisa senza chiudere le spalle in avanti.']
-        ],
-        core: [
-          ['1. Retroversione Bacino', 'Attiva addome e glutei eliminando l’arco lombare.'],
-          ['2. Leva & Allineamento', 'Mantieni spalle depresse e linea corporea continua.'],
-          ['3. Respirazione Controllata', 'Brevi espirazioni senza perdere compattezza.']
-        ],
-        kb: [
-          ['1. Setup & Hip Hinge', 'Schiena neutra, piedi stabili, caricamento d’anca indietro.'],
-          ['2. Estensione Esplosiva', 'Spingi con le anche e contrai i glutei al top.'],
-          ['3. Controllo in Ritorno', 'Guida il carico vicino al baricentro.']
-        ]
-      };
-
-      var demoSpeed = '1x';
-      var demoPaused = false;
-      function updateDemoControls() {
-        var st = document.getElementById('demo-stage');
-        if (st) {
-          st.classList.toggle('demo-slow', demoSpeed === '05x');
-          st.classList.toggle('demo-paused', demoPaused);
-        }
-        document.getElementById('demo-btn-1x').className = (demoSpeed === '1x' && !demoPaused) ? 'py-2 rounded-xl bg-[#a3e635] text-[#0d1117] text-xs font-black' : 'py-2 rounded-xl bg-[#21262d] text-slate-200 text-xs font-extrabold';
-        document.getElementById('demo-btn-05x').className = (demoSpeed === '05x' && !demoPaused) ? 'py-2 rounded-xl bg-[#a3e635] text-[#0d1117] text-xs font-black' : 'py-2 rounded-xl bg-[#21262d] text-slate-200 text-xs font-extrabold';
-        document.getElementById('demo-btn-pause').textContent = demoPaused ? '▶ Riprendi' : '⏸ Pausa';
-      }
-
-      // ==================== API PUBBLICA WINDOW.APP ====================
-      window.openMesoModal = function () {
-        document.getElementById('meso-list').innerHTML = state.mesocycles.map(function (m) {
-          var act = m.id === state.activeMesoId;
-          return '<button type="button" onclick="window.app.switchMeso(\'' + m.id + '\')" class="w-full text-left card-2 rounded-xl p-3 flex items-center justify-between gap-2 ' + (act ? 'border-[#a3e635]/60' : '') + '">' +
-            '<div class="min-w-0"><div class="flex items-center gap-1.5"><span class="px-1.5 py-0.5 rounded bg-[#f97316]/20 text-[#f97316] text-[10px] font-black">' + esc(m.code) + '</span>' +
-            '<span class="text-xs font-black text-white truncate">' + esc(m.name) + '</span></div>' +
-            '<div class="text-[10px] text-slate-400 mt-0.5">' + esc(m.subtitle) + '</div></div>' +
-            (act ? '<span class="text-[10px] font-black text-[#a3e635] shrink-0">ATTIVO</span>' : '') + '</button>';
-        }).join('');
-        openModal('modal-meso');
-      };
-
-      window.openProgModal = function () { openModal('modal-prog'); };
-      window.closeModal = closeModal;
-      window.switchTab = switchTab;
-      window.toggleSessionTimer = toggleSessionTimer;
-      window.resetSessionTimer = resetSessionTimer;
-      window.setRestPreset = setRestPreset;
-      window.toggleRestTimer = toggleRestTimer;
-      window.resetRestTimer = resetRestTimer;
-      window.toggleVoice = toggleVoice;
-      window.logRecoveryBpm = logRecoveryBpm;
-      window.render1RMCalc = render1RMCalc;
-      window.renderHistory = renderHistory;
-
-      window.cloneActiveMeso = function () {
-        var name = (document.getElementById('clone-meso-name').value || '').trim() || ('Mesociclo ' + (state.mesocycles.length + 1));
-        var cur = getActiveMeso();
-        var num = name.match(/\d+/);
-        var nm = clone(cur);
-        nm.id = 'm_' + Date.now();
-        nm.code = num ? ('M' + num[0]) : ('M' + (state.mesocycles.length + 1));
-        nm.name = name;
-        state.mesocycles.unshift(nm);
-        state.activeMesoId = nm.id;
-        state.activeWeek = 0;
-        saveState();
-        closeModal('modal-meso');
-        renderWorkout();
-        showToast('Creato ' + name);
-      };
-
-      window.exportProg = function () {
-        var blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
-        var url = URL.createObjectURL(blob);
-        var a = document.createElement('a');
-        a.href = url;
-        a.download = 'ReDarioSuperFIT-' + getActiveMeso().code + '.prog';
-        document.body.appendChild(a);
-        a.click();
-        document.body.removeChild(a);
-        URL.revokeObjectURL(url);
-        showToast('File .prog esportato');
-      };
-
-      window.triggerImport = function () {
-        var inp = document.getElementById('prog-input');
-        inp.value = '';
-        inp.click();
-      };
-
-      window.handleImportProg = function (ev) {
-        var file = ev.target.files && ev.target.files[0];
-        if (!file) return;
-        var reader = new FileReader();
-        reader.onload = function () {
-          try {
-            var data = JSON.parse(String(reader.result || '{}'));
-            if (Array.isArray(data.mesocycles) && data.mesocycles.length > 0) {
-              state = Object.assign(buildDefaultState(), data);
-              saveState();
-              closeModal('modal-prog');
-              switchTab('workout');
-              showToast('Backup .prog importato!');
-            } else {
-              throw new Error('Struttura non valida');
-            }
-          } catch (e) {
-            showToast('Errore: file .prog/JSON non valido');
-          }
-        };
-        reader.readAsText(file);
-      };
-
-      window.resetDefaultDataConfirm = function () {
-        state = buildDefaultState();
-        saveState();
-        closeModal('modal-prog');
-        switchTab('workout');
-        showToast('M3, M2 e M1 ripristinati');
-      };
-
-      window.openFinisherModal = function () {
-        var meso = getActiveMeso();
-        var sts = meso.finisher || FINISHER_M3;
-        document.getElementById('finisher-modal-title').textContent = 'Finisher KB & Core (' + meso.code + ')';
-        document.getElementById('fin-round-count').textContent = String(state.finisherRounds || 0);
-        document.getElementById('finisher-stations').innerHTML = sts.map(function (s, i) {
-          return '<div class="card-2 rounded-xl p-2.5"><div class="flex justify-between gap-2 text-xs font-black text-white">' +
-            '<span>' + (i + 1) + '. ' + esc(s.name) + '</span><span class="text-[#a3e635] shrink-0">' + esc(s.target) + '</span></div>' +
-            '<div class="text-[11px] text-slate-400 mt-0.5">' + esc(s.cue) + '</div></div>';
-        }).join('');
-        openModal('modal-finisher');
-      };
-
-      window.setFinisherMode = function (mode) {
-        state.finisherMode = mode;
-        document.getElementById('fin-mode-circuit').className = mode === 'Circuito' ? 'flex-1 py-2 rounded-xl bg-[#a3e635] text-[#0d1117] text-xs font-black' : 'flex-1 py-2 rounded-xl bg-[#21262d] text-slate-200 text-xs font-extrabold';
-        document.getElementById('fin-mode-emom').className = mode === 'EMOM' ? 'flex-1 py-2 rounded-xl bg-[#a3e635] text-[#0d1117] text-xs font-black' : 'flex-1 py-2 rounded-xl bg-[#21262d] text-slate-200 text-xs font-extrabold';
-      };
-
-      window.stepFinisherRound = function (d) {
-        state.finisherRounds = Math.max(0, (state.finisherRounds || 0) + d);
-        document.getElementById('fin-round-count').textContent = String(state.finisherRounds);
-        saveState();
-      };
-
-      window.startFinisherRest = function () {
-        closeModal('modal-finisher');
-        startRestAuto(90, 'Finisher Round');
-      };
-
-      window.setDemoSpeed = function (sp) { demoSpeed = sp; demoPaused = false; updateDemoControls(); };
-      window.toggleDemoPause = function () { demoPaused = !demoPaused; updateDemoControls(); };
-
-      window.openSaveSessionModal = function () {
-        var meso = getActiveMeso();
-        var day = getActiveDay();
-        var sets = 0;
-        var bpms = [];
-        day.exercises.forEach(function (ex) {
-          var arr = state.setLogs[exKey(meso.id, day.code, state.activeWeek, ex.id)] || [];
-          sets += arr.length;
-          arr.forEach(function (s) { if (s.bpm) bpms.push(s.bpm); });
-        });
-        var avgB = bpms.length ? Math.round(bpms.reduce(function (a, b) { return a + b; }, 0) / bpms.length) : null;
-        var peakB = bpms.length ? Math.max.apply(null, bpms) : null;
-        document.getElementById('save-summary-box').innerHTML =
-          '<div class="card-2 rounded-xl p-2.5"><div class="text-[10px] text-slate-400">Durata</div><div class="text-sm font-black text-[#a3e635]">' + formatHMS(sessionSec) + '</div></div>' +
-          '<div class="card-2 rounded-xl p-2.5"><div class="text-[10px] text-slate-400">Serie Log</div><div class="text-sm font-black text-white">' + sets + '</div></div>' +
-          '<div class="card-2 rounded-xl p-2.5"><div class="text-[10px] text-slate-400">BPM Medio</div><div class="text-sm font-black text-[#f97316]">' + (avgB || '--') + '</div></div>' +
-          '<div class="card-2 rounded-xl p-2.5"><div class="text-[10px] text-slate-400">BPM Picco</div><div class="text-sm font-black text-[#f97316]">' + (peakB || '--') + '</div></div>';
-        document.getElementById('save-notes').value = '';
-        openModal('modal-save');
-      };
-
-      window.confirmSaveSession = function () {
-        var meso = getActiveMeso();
-        var day = getActiveDay();
-        var sets = 0;
-        var bpms = [];
-        day.exercises.forEach(function (ex) {
-          var arr = state.setLogs[exKey(meso.id, day.code, state.activeWeek, ex.id)] || [];
-          sets += arr.length;
-          arr.forEach(function (s) { if (s.bpm) bpms.push(s.bpm); });
-        });
-        state.history.unshift({
-          id: 'h_' + Date.now(),
-          date: new Date().toLocaleDateString('it-IT', { day: '2-digit', month: 'short', year: 'numeric' }),
-          mesoCode: meso.code,
-          weekNum: state.activeWeek + 1,
-          title: day.title,
-          duration: sessionSec > 0 ? formatHMS(sessionSec) : 'Stimata',
-          setsCount: sets,
-          avgBpm: bpms.length ? Math.round(bpms.reduce(function (a, b) { return a + b; }, 0) / bpms.length) : null,
-          peakBpm: bpms.length ? Math.max.apply(null, bpms) : null,
-          notes: (document.getElementById('save-notes').value || '').trim()
-        });
-        saveState();
-        closeModal('modal-save');
-        resetSessionTimer();
-        showToast('Sessione salvata in Storico!');
-      };
-
-      window.applyCalcPreset = function (type) {
-        document.getElementById('calc-1rm').value = type === 'dip' ? 45 : 35;
-        render1RMCalc();
-      };
-
-      window.addKbExercise = function () {
-        var name = (document.getElementById('kb-add-name').value || '').trim();
-        if (!name) { showToast('Inserisci il nome esercizio KB'); return; }
-        var id = 'kb_' + Date.now();
-        state.kbLibrary.unshift({
-          id: id,
-          name: name,
-          cat: document.getElementById('kb-add-cat').value,
-          target: (document.getElementById('kb-add-target').value || '').trim() || '12 rep',
-          cue: (document.getElementById('kb-add-cue').value || '').trim() || 'Controllo tecnico e core attivo.'
-        });
-        state.kbSelectedIds.push(id);
-        document.getElementById('kb-add-name').value = '';
-        document.getElementById('kb-add-target').value = '';
-        document.getElementById('kb-add-cue').value = '';
-        saveState();
-        renderKbLab();
-        showToast('Esercizio aggiunto a KB Lab');
-      };
-
-      window.clearKbSelection = function () {
-        state.kbSelectedIds = [];
-        saveState();
-        renderKbLab();
-      };
-
-      window.startKbTimer = function () {
-        if (state.kbSelectedIds.length === 0) { showToast('Seleziona almeno un esercizio KB'); return; }
-        var r = parseInt(document.getElementById('kb-rest').value, 10) || 60;
-        startRestAuto(r, 'KB Lab');
-      };
-
-      window.sendKbToDay = function () {
-        if (state.kbSelectedIds.length === 0) { showToast('Seleziona almeno un esercizio KB'); return; }
-        var day = getActiveDay();
-        var rounds = parseInt(document.getElementById('kb-rounds').value, 10) || 4;
-        var rest = parseInt(document.getElementById('kb-rest').value, 10) || 60;
-        state.kbSelectedIds.forEach(function (id, i) {
-          var k = state.kbLibrary.find(function (x) { return x.id === id; });
-          if (!k) return;
-          day.exercises.push({
-            id: 'kbs_' + Date.now() + '_' + i,
-            name: 'KB: ' + k.name,
-            weeks: [rounds + 'x ' + k.target, rounds + 'x ' + k.target, (rounds + 1) + 'x ' + k.target, '2x ' + k.target],
-            rest: rest,
-            anim: 'kb',
-            load: k.cat
-          });
-        });
-        saveState();
-        switchTab('workout');
-        showToast('Aggiunti ' + state.kbSelectedIds.length + ' esercizi KB a ' + day.short);
-      };
-
-      window.app = {
-        switchMeso: function (id) {
-          state.activeMesoId = id;
-          state.activeWeek = 0;
-          state.activeDay = 'A';
-          expandedExId = null;
-          saveState();
-          closeModal('modal-meso');
-          renderWorkout();
-          showToast('Attivato ' + getActiveMeso().code);
-        },
-        selectDay: function (c) {
-          state.activeDay = c;
-          expandedExId = null;
-          saveState();
-          renderWorkout();
-        },
-        selectWeek: function (i) {
-          state.activeWeek = i;
-          saveState();
-          renderWorkout();
-        },
-        toggleExDone: function (exId) {
-          var meso = getActiveMeso();
-          var day = getActiveDay();
-          var k = exKey(meso.id, day.code, state.activeWeek, exId);
-          state.completed[k] = !state.completed[k];
-          saveState();
-          renderWorkout();
-          if (state.completed[k]) {
-            var ex = day.exercises.find(function (x) { return x.id === exId; });
-            if (ex) startRestAuto(ex.rest || 90, ex.name);
-          }
-        },
-        toggleLog: function (exId) {
-          expandedExId = expandedExId === exId ? null : exId;
-          renderWorkout();
-        },
-        addSet: function (exId) {
-          var ex = getActiveDay().exercises.find(function (x) { return x.id === exId; });
-          if (!ex) return;
-          var kg = document.getElementById('in-kg-' + exId).value;
-          var rep = document.getElementById('in-rep-' + exId).value || '1';
-          var rpe = document.getElementById('in-rpe-' + exId).value;
-          var bpm = document.getElementById('in-bpm-' + exId).value;
-          addSetEntry(ex, kg, rep, rpe, bpm);
-        },
-        delSet: function (exId, idx) {
-          var k = exKey(getActiveMeso().id, getActiveDay().code, state.activeWeek, exId);
-          if (Array.isArray(state.setLogs[k])) {
-            state.setLogs[k].splice(idx, 1);
-            saveState();
-            renderWorkout();
-          }
-        },
-        quickRepeat: function (exId) {
-          var ex = getActiveDay().exercises.find(function (x) { return x.id === exId; });
-          if (!ex) return;
-          var last = state.lastByName[ex.name.toLowerCase()];
-          var defKg = Array.isArray(ex.defaultKg) ? (ex.defaultKg[state.activeWeek] || 0) : 0;
-          addSetEntry(ex, last ? last.kg : defKg, last ? last.reps : '5', last ? last.rpe : null, null);
-        },
-        quickDelta: function (exId, dKg, dRep) {
-          var ex = getActiveDay().exercises.find(function (x) { return x.id === exId; });
-          if (!ex) return;
-          var last = state.lastByName[ex.name.toLowerCase()];
-          var baseKg = last ? Number(last.kg) : (Array.isArray(ex.defaultKg) ? (ex.defaultKg[state.activeWeek] || 0) : 0);
-          var baseRep = last ? (numFrom(last.reps) || 5) : 5;
-          addSetEntry(ex, Math.max(0, Math.round((baseKg + dKg) * 2) / 2), String(Math.max(1, Math.round(baseRep + dRep))), last ? last.rpe : null, null);
-        },
-        openDemo: function (exId) {
-          var ex = getActiveDay().exercises.find(function (x) { return x.id === exId; });
-          if (!ex) return;
-          var type = ex.anim || 'arc';
-          demoSpeed = '1x'; demoPaused = false;
-          document.getElementById('demo-title').textContent = ex.name;
-          var animCls = type === 'arc' ? 'anim-arc' : 'anim-float';
-          document.getElementById('demo-stage').innerHTML =
-            '<svg viewBox="0 0 220 120" class="w-full h-32">' +
-            '<rect x="20" y="18" width="180" height="5" rx="2.5" fill="#475569"/>' +
-            '<g class="' + animCls + '">' +
-            '<circle cx="110" cy="46" r="10" fill="#a3e635"/>' +
-            '<rect x="102" y="58" width="16" height="30" rx="6" fill="#e2e8f0"/>' +
-            '<line x1="102" y1="62" x2="86" y2="22" stroke="#f97316" stroke-width="5" stroke-linecap="round"/>' +
-            '<line x1="118" y1="62" x2="134" y2="22" stroke="#f97316" stroke-width="5" stroke-linecap="round"/>' +
-            '<line x1="106" y1="88" x2="100" y2="112" stroke="#94a3b8" stroke-width="5" stroke-linecap="round"/>' +
-            '<line x1="114" y1="88" x2="120" y2="112" stroke="#94a3b8" stroke-width="5" stroke-linecap="round"/>' +
-            '</g></svg>';
-          var info = DEMO_INFO[type] || DEMO_INFO.arc;
-          document.getElementById('demo-phases').innerHTML = info.map(function (row) {
-            return '<div class="card-2 rounded-xl p-2.5"><div class="font-black text-[#a3e635]">' + esc(row[0]) + '</div><div class="text-slate-300 mt-0.5">' + esc(row[1]) + '</div></div>';
-          }).join('');
-          updateDemoControls();
-          openModal('modal-demo');
-        },
-        openFinisher: window.openFinisherModal,
-        startRest: startRestAuto,
-        toggleW5: function (id) {
-          state.week5Checks[id] = !state.week5Checks[id];
-          saveState();
-          renderWorkout();
-        },
-        saveW5Val: function (id, val) {
-          state.week5Results[id] = val;
-          saveState();
-        },
-        setKbCat: function (c) {
-          state.kbCatFilter = c;
-          saveState();
-          renderKbLab();
-        },
-        toggleKb: function (id) {
-          var i = state.kbSelectedIds.indexOf(id);
-          if (i === -1) state.kbSelectedIds.push(id);
-          else state.kbSelectedIds.splice(i, 1);
-          saveState();
-          renderKbLab();
-        },
-        moveKb: function (id, d) {
-          var i = state.kbSelectedIds.indexOf(id);
-          var t = i + d;
-          if (i < 0 || t < 0 || t >= state.kbSelectedIds.length) return;
-          var tmp = state.kbSelectedIds[i];
-          state.kbSelectedIds[i] = state.kbSelectedIds[t];
-          state.kbSelectedIds[t] = tmp;
-          saveState();
-          renderKbLab();
-        },
-        delHistory: function (id) {
-          state.history = state.history.filter(function (h) { return h.id !== id; });
-          saveState();
-          renderHistory();
-          showToast('Sessione eliminata');
-        }
-      };
-
-      // Avvio sicuro
-      updateSessionUI();
-      updateRestUI();
-      updateVoiceUI();
-      switchTab(state.activeTab || 'workout');
-
-      if ('serviceWorker' in navigator) {
-        window.addEventListener('load', function () {
-          navigator.serviceWorker.register('./sw.js').catch(function () {});
-        });
-      }
-    })();
+    document.getElementById("totalCatalog").textContent = `${KB_LIBRARY.length} esercizi KB`;
+    saveSelected();
+    renderChips();
+    renderList();
   </script>
 </body>
 </html>
